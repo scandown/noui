@@ -153,17 +153,23 @@ void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int inde
 			else xs->capacity *= 2;
 			xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
 		}
-		//xs->items[xs->count++] = string[i];
-		ARRAY_INSERT(xs->items, xs->count, index, string[i]);
 		xs->count++;
+		ARRAY_INSERT(xs->items, xs->count, index, string[i]);
 		index++;
 	}
+	if (xs->count >= xs->capacity) {
+		if (xs->capacity == 0) xs->capacity = 256;
+		else xs->capacity *= 2;
+		xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
+	}
+	xs->items[xs->count] = 0;
 }
 
 void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
 	if (xs->count > 0 && xs->items[xs->count-1] == '\0') {
 		xs->count--;
 	}
+
 	for (int i = 0; i < string_length; ++i) {
 		if (xs->count >= xs->capacity) {
 			if (xs->capacity == 0) xs->capacity = 256;
@@ -323,59 +329,14 @@ Event event_logic() {
 			int key_letter = Global_config.pressed_key;
 			string[0] = (char)key_letter;
 
-			if (event->str.count - 1 + event->cursor_offset == 0
-			    && key_letter < NOUI_KEY_LEFT) {
-				int font_size = event->height;
-				int text_width = MeasureText(event->str.items, font_size);
-
-				char next_char_str[2] = {0};
-				char next_char = event->str.items[event->str.count-1 + event->cursor_offset];
-				next_char_str[0] = next_char;
-				int next_char_width = MeasureText(next_char_str, font_size);
-				int current_key_width = MeasureText(string, font_size);
-
-				char gap_string[3] = {0};
-				gap_string[0] = string[0];
-				gap_string[1] = next_char;
-
-				int gap_width = MeasureText(gap_string, font_size) - next_char_width - current_key_width;
-
-				if (gap_width > 0) {
-					if (event->cursor_offset < 0 && event->str.count - 1 > 0) {
-						event->cursor_x -= gap_width;
-					}
-				}
-			}
 
 			if (key_letter == NOUI_KEY_RIGHT) {
-				event->cursor_x++;
+				if (event->cursor_x < 0) {
+					event->cursor_x++;
+				}
 			} else if (key_letter == NOUI_KEY_LEFT) {
-				if (event->str.count - 1 + event->cursor_offset > 0) {
-					int font_size = event->height;
-					int text_width = MeasureText(event->str.items, font_size);
-
-					char last_char = event->str.items[event->str.count-2 + event->cursor_offset];
-					printf("%c\n", last_char);
-					char last_char_str[2] = {0};
-					last_char_str[0] = last_char;
-					int last_char_width = MeasureText(last_char_str, font_size);
-					int text_char_gap = 0;
-					if (event->str.count-3 + event->cursor_offset >= 0) {
-						char last_last_char = event->str.items[event->str.count-3 + event->cursor_offset];
-						last_char_str[0] = last_last_char;
-						int last_last_char_width = MeasureText(last_char_str, font_size);
-
-						char text_char_gap_str[3] = {0};
-						text_char_gap_str[0] = last_last_char;
-						text_char_gap_str[1] = last_char;
-
-						text_char_gap = MeasureText(text_char_gap_str, font_size);
-						text_char_gap -= last_last_char_width + last_char_width;
-					}
-
-
-					event->cursor_x -= last_char_width + text_char_gap;
-					event->cursor_offset--;
+				if (event->str.count + event->cursor_x > 0) {
+					event->cursor_x--;
 				}
 			} else if (key_letter == NOUI_BACKSPACE) {
 				if (event->str.count > 0) {
@@ -386,13 +347,11 @@ Event event_logic() {
 				if (event->cursor_offset == 0) {
 					DA_APPEND_STR(&event->str, string, strlen(string) + 1);
 				} else if (event->cursor_offset < 0) {
+					printf("HI\n");
 					char new_string[2] = {0};
 					new_string[0] = string[0];
-					DA_APPEND_STR(&event->str, new_string, strlen(new_string) + 1);
-					ARRAY_INSERT(event->str.items, event->str.count,
-							event->str.count + event->cursor_offset - 2, string[0]);
-					event->str.count++;
-					event->str.items[event->str.count-1] = 0;
+					DA_INSERT_STR(&event->str, new_string, strlen(new_string),
+							event->str.count + event->cursor_offset);
 				}
 			}
 		}

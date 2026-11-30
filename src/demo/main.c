@@ -10,18 +10,24 @@ int main() {
 
 	InitWindow(SCR_WIDTH, SCR_HEIGHT, "UI demo");
 
-//void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int index);
-	String_Dynamic s = {0};
-	DA_APPEND_STR(&s, "hello", strlen("hello"));
+	NOUI_init();
 
-	DA_INSERT_STR(&s, "hello", strlen("hello"), 3);
+
+#if(0)
+	String_Dynamic s = {0};
+
+	DA_APPEND_STR(&s, "hi", strlen("hi"));
+	int insert_iterations = 10;
+	for (int i = 0; i < insert_iterations; ++i) {
+		char str[2] = {0};
+		str[0] = '0' + i;
+		DA_INSERT_STR(&s, str, strlen(str), 1);
+	}
 
 	printf("%s\n", s.items);
-
 	free(s.items);
 	return 0;
-
-	NOUI_init();
+#endif
 
 
 	while (!WindowShouldClose()) {
@@ -77,9 +83,7 @@ int main() {
 
 		event_add(window);
 
-		Event text_event = {0};
-		text_event = event_add(text_box);
-
+		event_add(text_box);
 		event_add(scrollbar);
 		Event check = event_add(checkbox);
 		if (check.clicked) {
@@ -155,7 +159,11 @@ int main() {
 				int cursor_width = 10;
 				int cursor_height = event->height;
 				Color cursor_colour = DARKGRAY;
-				DrawRectangle(text_x + text_width + event->cursor_x, event->pos[1], cursor_width, cursor_height, cursor_colour);
+				char str[(event->str.count + event->cursor_x) + 1];
+				memset(str, 0, sizeof(str));
+				strncpy(str, event->str.items, event->str.count + event->cursor_x);
+				int x = MeasureText(str, font_size);
+				DrawRectangle(x, event->pos[1], cursor_width, cursor_height, cursor_colour);
 			}
 			i++;
 
