@@ -10,7 +10,19 @@ int main() {
 
 	InitWindow(SCR_WIDTH, SCR_HEIGHT, "UI demo");
 
+//void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int index);
+	String_Dynamic s = {0};
+	DA_APPEND_STR(&s, "hello", strlen("hello"));
+
+	DA_INSERT_STR(&s, "hello", strlen("hello"), 3);
+
+	printf("%s\n", s.items);
+
+	free(s.items);
+	return 0;
+
 	NOUI_init();
+
 
 	while (!WindowShouldClose()) {
 

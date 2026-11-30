@@ -86,6 +86,7 @@ void event_array_print();
 
 float NOUI_clampf(float val, float min, float max);
 void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length);
+void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int index);
 
 bool AABB_detect_point(Rect AABB, int point[2]);
 
@@ -131,6 +132,7 @@ bool AABB_detect_point(Rect AABB, int point[2]);
 		printf("}\n"); \
 	} while (0)
 
+
 #define NOUI_IMPLEMENTATION
 #ifdef NOUI_IMPLEMENTATION
 
@@ -139,6 +141,23 @@ float NOUI_clampf(float val, float min, float max) {
 	else if (val > max) val = max;
 
 	return val;
+}
+void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int index) {
+	if (xs->count > 0 && xs->items[xs->count-1] == '\0') {
+		xs->count--;
+	}
+
+	for (int i = 0; i < string_length; ++i) {
+		if (xs->count >= xs->capacity) {
+			if (xs->capacity == 0) xs->capacity = 256;
+			else xs->capacity *= 2;
+			xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
+		}
+		//xs->items[xs->count++] = string[i];
+		ARRAY_INSERT(xs->items, xs->count, index, string[i]);
+		xs->count++;
+		index++;
+	}
 }
 
 void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
@@ -368,9 +387,12 @@ Event event_logic() {
 					DA_APPEND_STR(&event->str, string, strlen(string) + 1);
 				} else if (event->cursor_offset < 0) {
 					char new_string[2] = {0};
+					new_string[0] = string[0];
 					DA_APPEND_STR(&event->str, new_string, strlen(new_string) + 1);
 					ARRAY_INSERT(event->str.items, event->str.count,
-							event->str.count + event->cursor_offset - 1, string[0]);
+							event->str.count + event->cursor_offset - 2, string[0]);
+					event->str.count++;
+					event->str.items[event->str.count-1] = 0;
 				}
 			}
 		}
