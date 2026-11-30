@@ -343,11 +343,10 @@ Event event_logic() {
 				if (event->cursor_x == 0) {
 					DA_APPEND_STR(&event->str, string, strlen(string));
 				} else if (event->cursor_x < 0) {
-					printf("HI\n");
 					char new_string[2] = {0};
 					new_string[0] = string[0];
 					DA_INSERT_STR(&event->str, new_string, strlen(new_string),
-							event->str.count+event->cursor_x - 1);
+							event->str.count+event->cursor_x);
 				}
 			}
 		}

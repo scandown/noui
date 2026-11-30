@@ -161,7 +161,7 @@ int main() {
 				Color cursor_colour = DARKGRAY;
 				char str[event->str.count + event->cursor_x + 1];
 				memset(str, 0, sizeof(str));
-				strncpy(str, event->str.items, event->str.count - 1 + event->cursor_x);
+				strncpy(str, event->str.items, event->str.count + event->cursor_x);
 				int x = MeasureText(str, font_size);
 				DrawRectangle(x, event->pos[1], cursor_width, cursor_height, cursor_colour);
 			}
