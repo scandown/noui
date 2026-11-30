@@ -151,18 +151,13 @@ void DA_INSERT_STR(String_Dynamic *xs, char *string, int string_length, int inde
 		if (xs->count >= xs->capacity) {
 			if (xs->capacity == 0) xs->capacity = 256;
 			else xs->capacity *= 2;
+
 			xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
 		}
 		xs->count++;
 		ARRAY_INSERT(xs->items, xs->count, index, string[i]);
 		index++;
 	}
-	if (xs->count >= xs->capacity) {
-		if (xs->capacity == 0) xs->capacity = 256;
-		else xs->capacity *= 2;
-		xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
-	}
-	xs->items[xs->count] = 0;
 }
 
 void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
@@ -175,6 +170,7 @@ void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
 			if (xs->capacity == 0) xs->capacity = 256;
 			else xs->capacity *= 2;
 			xs->items = realloc(xs->items, xs->capacity*sizeof(*xs->items));
+			memset(xs->items+xs->count, 0, (xs->capacity - xs->count) * sizeof(char));
 		}
 		xs->items[xs->count++] = string[i];
 	}
@@ -344,14 +340,14 @@ Event event_logic() {
 					event->str.items[event->str.count-1] = '\0';
 				}
 			} else if (key_letter > 0) {
-				if (event->cursor_offset == 0) {
-					DA_APPEND_STR(&event->str, string, strlen(string) + 1);
-				} else if (event->cursor_offset < 0) {
+				if (event->cursor_x == 0) {
+					DA_APPEND_STR(&event->str, string, strlen(string));
+				} else if (event->cursor_x < 0) {
 					printf("HI\n");
 					char new_string[2] = {0};
 					new_string[0] = string[0];
 					DA_INSERT_STR(&event->str, new_string, strlen(new_string),
-							event->str.count + event->cursor_offset);
+							event->str.count+event->cursor_x - 1);
 				}
 			}
 		}
