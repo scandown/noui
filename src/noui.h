@@ -336,6 +336,7 @@ Event event_logic() {
 					int text_width = MeasureText(event->str.items, font_size);
 
 					char last_char = event->str.items[event->str.count-2 + event->cursor_offset];
+					printf("%c\n", last_char);
 					char last_char_str[2] = {0};
 					last_char_str[0] = last_char;
 					int last_char_width = MeasureText(last_char_str, font_size);
@@ -363,7 +364,14 @@ Event event_logic() {
 					event->str.items[event->str.count-1] = '\0';
 				}
 			} else if (key_letter > 0) {
-				DA_APPEND_STR(&event->str, string, strlen(string) + 1);
+				if (event->cursor_offset == 0) {
+					DA_APPEND_STR(&event->str, string, strlen(string) + 1);
+				} else if (event->cursor_offset < 0) {
+					char new_string[2] = {0};
+					DA_APPEND_STR(&event->str, new_string, strlen(new_string) + 1);
+					ARRAY_INSERT(event->str.items, event->str.count,
+							event->str.count + event->cursor_offset - 1, string[0]);
+				}
 			}
 		}
 	}
