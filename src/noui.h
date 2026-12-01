@@ -76,6 +76,7 @@ int event_loop_number = 0;
 void NOUI_init();
 Event event_add(Event event);
 Event event_logic();
+void event_render();
 void update_position();
 void event_update_data();
 void event_end();
@@ -417,6 +418,96 @@ void event_array_print() {
 			return;
 		}
 		i++;
+	}
+}
+
+void event_render() {
+	int i = 0;
+	while (i < event_loop_number) {
+		Color colour = RED;
+		Color gizmo_colour = GREEN;
+		Event *event = &event_array[i];
+		switch (event->type) {
+			case WINDOW:
+				colour = GRAY;
+				break;
+			case CHECKBOX:
+				if (event->clicked) {
+					colour = LIGHTGRAY;
+				} else {
+					colour = DARKGRAY;
+				}
+				break;
+			case TEXT_INPUT:
+				colour = LIGHTGRAY;
+				break;
+			default:
+				colour = RED;
+				break;
+		}
+
+
+		DrawRectangle(event->pos[0],
+				event->pos[1],
+				event->width,
+				event->height,
+				colour);
+
+		if (event->type == SCROLLBAR) {
+			DrawRectangle(event->pos[0] + event->width * event->gizmo_x_percentage,
+					event->pos[1] + event->height * event->gizmo_y_percentage,
+					event->gizmo_width,
+					event->gizmo_height,
+					gizmo_colour);
+		}
+
+		if (event->type == TEXT_INPUT) {
+			int font_size = event->height;
+			int text_width = MeasureText(event->str.items, font_size);
+
+			int text_offset = event->width - text_width;
+			if (text_offset > 0) {
+				text_offset = 0;
+			}
+
+			// cursor
+			int cursor_width = 10;
+			int cursor_height = event->height;
+			Color cursor_colour = DARKGRAY;
+			char str[event->str.count + event->cursor_x + 1];
+			memset(str, 0, sizeof(str));
+			strncpy(str, event->str.items, event->str.count + event->cursor_x);
+			int x = MeasureText(str, font_size);
+
+			// text
+			int text_x = event->pos[0] + text_offset;
+
+
+			int cursor_offset = 0;
+			if (event->str.count-2 > 0) {
+				char offset_string[-event->cursor_x + 1];
+				char offset_string_reverse[-event->cursor_x + 1];
+				memset(offset_string, 0, sizeof(offset_string));
+				memcpy(offset_string, event->str.items + (event->str.count + event->cursor_x),
+						-event->cursor_x);
+
+				for (int i = 0; i < sizeof(offset_string); ++i) {
+					offset_string_reverse[i] = offset_string[sizeof(offset_string) - 2 - i];
+				}
+				cursor_offset = MeasureText(offset_string_reverse, font_size);
+			}
+
+
+			BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
+			DrawText(event->str.items, text_x + cursor_offset, event->pos[1], font_size, BLACK);
+			EndScissorMode();
+
+			DrawRectangle(x + text_x + cursor_offset, event->pos[1], cursor_width, cursor_height, cursor_colour);
+
+
+		}
+		i++;
+
 	}
 }
 
