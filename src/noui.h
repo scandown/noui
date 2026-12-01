@@ -526,7 +526,9 @@ void event_render() {
 			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
 			EndScissorMode();
 
-			DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
+			if (Global_config.selected_button_index == i) {
+				DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
+			}
 
 
 		}
