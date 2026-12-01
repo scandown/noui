@@ -36,6 +36,7 @@ typedef struct {
 typedef struct {
 	int pressed_key;
 	int selected_button_index;
+	float delta_time;
 } Config;
 
 typedef struct {
@@ -79,7 +80,7 @@ void NOUI_init();
 Event event_add(Event event);
 Event event_logic();
 void event_render();
-void event_start();
+void event_start(float delta_time);
 void update_position();
 void event_update_data();
 void event_end();
@@ -181,10 +182,12 @@ void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
 }
 
 
-void event_start() {
+void event_start(float delta_time) {
 	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 		Global_config.selected_button_index = -1;
 	}
+
+	Global_config.delta_time = delta_time;
 }
 
 
@@ -526,8 +529,19 @@ void event_render() {
 			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
 			EndScissorMode();
 
-			if (Global_config.selected_button_index == i) {
-				DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
+
+			static float cursor_flash = 0;
+			cursor_flash += Global_config.delta_time;
+			static bool is_flashed = false;
+			float flash_time_duration = 1.5;
+			if (cursor_flash > flash_time_duration) {
+				is_flashed = !is_flashed;
+				cursor_flash = 0;
+			}
+			if (is_flashed) {
+				if (Global_config.selected_button_index == i) {
+					DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
+				}
 			}
 
 

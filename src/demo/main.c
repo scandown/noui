@@ -31,7 +31,7 @@ int main() {
 
 
 	while (!WindowShouldClose()) {
-		event_start();
+		event_start(GetFrameTime());
 
 		ClearBackground(BLACK);
 
