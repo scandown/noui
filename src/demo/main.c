@@ -149,11 +149,6 @@ int main() {
 				if (text_offset > 0) {
 					text_offset = 0;
 				}
-				int text_x = event->pos[0] + text_offset;
-
-				BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
-				DrawText(event->str.items, text_x, event->pos[1], font_size, BLACK);
-				EndScissorMode();
 
 				// cursor
 				int cursor_width = 10;
@@ -163,7 +158,34 @@ int main() {
 				memset(str, 0, sizeof(str));
 				strncpy(str, event->str.items, event->str.count + event->cursor_x);
 				int x = MeasureText(str, font_size);
-				DrawRectangle(x, event->pos[1], cursor_width, cursor_height, cursor_colour);
+
+				// text
+				int text_x = event->pos[0] + text_offset;
+
+
+				int cursor_offset = 0;
+				if (event->str.count-2 > 0) {
+					char offset_string[-event->cursor_x + 1];
+					char offset_string_reverse[-event->cursor_x + 1];
+					memset(offset_string, 0, sizeof(offset_string));
+					memcpy(offset_string, event->str.items + (event->str.count + event->cursor_x),
+							-event->cursor_x);
+
+					for (int i = 0; i < sizeof(offset_string); ++i) {
+						offset_string_reverse[i] = offset_string[sizeof(offset_string) - 2 - i];
+					}
+					//printf("%s\n", offset_string);
+					cursor_offset = MeasureText(offset_string_reverse, font_size);
+				}
+
+
+				BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
+				DrawText(event->str.items, text_x + cursor_offset, event->pos[1], font_size, BLACK);
+				EndScissorMode();
+
+				DrawRectangle(x + text_x + cursor_offset, event->pos[1], cursor_width, cursor_height, cursor_colour);
+
+
 			}
 			i++;
 
