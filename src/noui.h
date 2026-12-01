@@ -472,6 +472,17 @@ void event_render() {
 			if (text_offset > 0) {
 				text_offset = 0;
 			}
+			text_offset = -10;
+
+			if (event->cursor_x < event->border_start) {
+				event->border_start = event->cursor_x - 1;
+			} else if (event->cursor_x > event->border_start + 10) {
+				event->border_start = event->cursor_x + 1 - 10;
+			}
+
+			text_offset = -(event->border_start + event->str.count - 1) * 20;
+
+
 
 			// text
 			int text_x = event->pos[0] + text_offset;
@@ -491,13 +502,9 @@ void event_render() {
 			int cursor_pos = x + text_x;
 			int text_pos = text_x;
 
-			bool offscreen = cursor_pos < event->pos[0];
+			bool offscreen_left = cursor_pos < event->pos[0];
+			bool offscreen_right = cursor_pos > (event->pos[0] + event->width);
 
-			while (offscreen) {
-				cursor_pos+=20;
-				text_pos+=20;
-				offscreen = cursor_pos < event->pos[0];
-			}
 
 			BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
 			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
