@@ -61,6 +61,7 @@ typedef struct {
 	String_Dynamic str;
 	int cursor_x;
 	int cursor_offset;
+	int border_x;
 } Event;
 
 
@@ -478,16 +479,15 @@ void event_render() {
 		if (event->type == TEXT_INPUT) {
 			int font_size = event->height;
 
-			static int border_x = 0;
 			int border_width = 8;
-			int border_start = border_x;
-			int border_end = border_x + border_width;
+			int border_start = event->border_x;
+			int border_end = event->border_x + border_width;
 
 			if (event->cursor_x + event->str.count - 1 < border_start - 2) {
-				border_x--;
+				event->border_x--;
 			}
 			if (event->cursor_x + event->str.count - 1 > border_end) {
-				border_x++;
+				event->border_x++;
 			}
 
 			int text_width = MeasureText(event->str.items, font_size);
