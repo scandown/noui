@@ -60,6 +60,9 @@ typedef struct {
 	String_Dynamic str;
 	int cursor_x;
 	int cursor_offset;
+
+	int border_start;
+	int border_end;
 } Event;
 
 
@@ -470,6 +473,10 @@ void event_render() {
 				text_offset = 0;
 			}
 
+			// text
+			int text_x = event->pos[0] + text_offset;
+
+
 			// cursor
 			int cursor_width = 10;
 			int cursor_height = event->height;
@@ -479,30 +486,24 @@ void event_render() {
 			strncpy(str, event->str.items, event->str.count + event->cursor_x);
 			int x = MeasureText(str, font_size);
 
-			// text
-			int text_x = event->pos[0] + text_offset;
 
 
-			int cursor_offset = 0;
-			if (event->str.count-2 > 0) {
-				char offset_string[-event->cursor_x + 1];
-				char offset_string_reverse[-event->cursor_x + 1];
-				memset(offset_string, 0, sizeof(offset_string));
-				memcpy(offset_string, event->str.items + (event->str.count + event->cursor_x),
-						-event->cursor_x);
+			int cursor_pos = x + text_x;
+			int text_pos = text_x;
 
-				for (int i = 0; i < sizeof(offset_string); ++i) {
-					offset_string_reverse[i] = offset_string[sizeof(offset_string) - 2 - i];
-				}
-				cursor_offset = MeasureText(offset_string_reverse, font_size);
+			bool offscreen = cursor_pos < event->pos[0];
+
+			while (offscreen) {
+				cursor_pos+=20;
+				text_pos+=20;
+				offscreen = cursor_pos < event->pos[0];
 			}
 
-
 			BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
-			DrawText(event->str.items, text_x + cursor_offset, event->pos[1], font_size, BLACK);
+			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
 			EndScissorMode();
 
-			DrawRectangle(x + text_x + cursor_offset, event->pos[1], cursor_width, cursor_height, cursor_colour);
+			DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
 
 
 		}
