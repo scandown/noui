@@ -60,9 +60,6 @@ typedef struct {
 	String_Dynamic str;
 	int cursor_x;
 	int cursor_offset;
-
-	int border_start;
-	int border_end;
 } Event;
 
 
@@ -468,36 +465,33 @@ void event_render() {
 			int font_size = event->height;
 
 			static int border_x = 0;
-
-			int border_width = 10;
-			event->border_start = border_x;
+			int border_width = 8;
+			int border_start = border_x;
 			int border_end = border_x + border_width;
 
-			if (event->cursor_x + event->str.count - 1 < event->border_start) {
+			if (event->cursor_x + event->str.count - 1 < border_start - 2) {
 				border_x--;
 			}
-			if (event->cursor_x + event->str.count - 1> border_end) {
+			if (event->cursor_x + event->str.count - 1 > border_end) {
 				border_x++;
 			}
-			printf("%d\n", border_x);
-
-			if (event->cursor_x < event->border_start) {
-				event->border_start = event->cursor_x - 1;
-			} else if (event->cursor_x > event->border_start + 10) {
-				event->border_start = event->cursor_x + 1 - 10;
-			}
-
 
 			int text_width = MeasureText(event->str.items, font_size);
 
+
 			int text_offset = event->width - text_width;
-			text_offset = -border_x * 15;
 			if (text_offset > 0) {
 				text_offset = 0;
 			}
+			if (border_start > 0) {
+				char start_to_border_start[border_start];
+				memcpy(start_to_border_start, event->str.items, border_start);
+				start_to_border_start[border_start-1] = '\0';
 
-			// text
-			int text_x = event->pos[0] + text_offset;
+				text_offset = -MeasureText(start_to_border_start, font_size);
+			}
+
+
 
 
 			// cursor
@@ -509,14 +503,10 @@ void event_render() {
 			strncpy(str, event->str.items, event->str.count + event->cursor_x);
 			int x = MeasureText(str, font_size);
 
-
-
+			// text
+			int text_x = event->pos[0] + text_offset;
 			int cursor_pos = x + text_x;
 			int text_pos = text_x;
-
-			bool offscreen_left = cursor_pos < event->pos[0];
-			bool offscreen_right = cursor_pos > (event->pos[0] + event->width);
-
 
 			BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
 			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
