@@ -466,13 +466,20 @@ void event_render() {
 
 		if (event->type == TEXT_INPUT) {
 			int font_size = event->height;
-			int text_width = MeasureText(event->str.items, font_size);
 
-			int text_offset = event->width - text_width;
-			if (text_offset > 0) {
-				text_offset = 0;
+			static int border_x = 0;
+
+			int border_width = 10;
+			event->border_start = border_x;
+			int border_end = border_x + border_width;
+
+			if (event->cursor_x + event->str.count - 1 < event->border_start) {
+				border_x--;
 			}
-			text_offset = -10;
+			if (event->cursor_x + event->str.count - 1> border_end) {
+				border_x++;
+			}
+			printf("%d\n", border_x);
 
 			if (event->cursor_x < event->border_start) {
 				event->border_start = event->cursor_x - 1;
@@ -480,9 +487,14 @@ void event_render() {
 				event->border_start = event->cursor_x + 1 - 10;
 			}
 
-			text_offset = -(event->border_start + event->str.count - 1) * 20;
 
+			int text_width = MeasureText(event->str.items, font_size);
 
+			int text_offset = event->width - text_width;
+			text_offset = -border_x * 15;
+			if (text_offset > 0) {
+				text_offset = 0;
+			}
 
 			// text
 			int text_x = event->pos[0] + text_offset;
