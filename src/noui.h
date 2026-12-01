@@ -35,6 +35,7 @@ typedef struct {
 
 typedef struct {
 	int pressed_key;
+	int selected_button_index;
 } Config;
 
 typedef struct {
@@ -77,6 +78,7 @@ void NOUI_init();
 Event event_add(Event event);
 Event event_logic();
 void event_render();
+void event_start();
 void update_position();
 void event_update_data();
 void event_end();
@@ -178,6 +180,11 @@ void DA_APPEND_STR(String_Dynamic *xs, char *string, int string_length) {
 }
 
 
+void event_start() {
+	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+		Global_config.selected_button_index = -1;
+	}
+}
 
 
 
@@ -317,8 +324,15 @@ Event event_logic() {
 		bool collide = AABB_detect_point(square, mouse_pos);
 
 		if (collide && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-			event->clicked = !event->clicked;
+			Global_config.selected_button_index = event_loop_number;
 		}
+
+		if (Global_config.selected_button_index != event_loop_number) {
+			event->clicked = false;
+		} else {
+			event->clicked = true;
+		}
+
 
 
 		if (event->clicked) {

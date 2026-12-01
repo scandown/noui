@@ -31,6 +31,7 @@ int main() {
 
 
 	while (!WindowShouldClose()) {
+		event_start();
 
 		ClearBackground(BLACK);
 
@@ -83,6 +84,7 @@ int main() {
 
 		event_add(window);
 
+		event_add(text_box);
 		event_add(text_box);
 		event_add(scrollbar);
 		Event check = event_add(checkbox);
