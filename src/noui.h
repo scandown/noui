@@ -13,7 +13,8 @@ typedef enum {
 	SCROLLBAR,
 	TEXT_INPUT,
 	TEXT,
-	TAB
+	TAB,
+	TAB_CLOSE
 } Event_Type;
 
 typedef enum {
@@ -202,7 +203,6 @@ Event event_add(Event event) {
 	Event *prev_event = &event_array[event_loop_number - 1];
 	
 	static bool insert_mode = false;
-	static int tab_count = 0;
 	static bool delete_mode = false;
 	bool event_initial = false;
 	if (event.type != current_event->type
@@ -220,24 +220,17 @@ Event event_add(Event event) {
 	if (insert_mode) {
 		//ARRAY_INSERT
 		ARRAY_INSERT(event_array, MAX_EVENTS, event_loop_number, event);
-		if (event.type == TAB) {
-			tab_count++;
-			if (tab_count == 2) {
-				insert_mode = false;
-				tab_count = 0;
-			}
+		if (event.type == TAB_CLOSE) {
+			insert_mode = false;
 		}
 	} else if (delete_mode) {
 		//ARRAY_DELETE
 		event_free(event_loop_number);
+		while (current_event->type != TAB_CLOSE) {
+			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
+		}
 		ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
-		while (current_event->type != TAB) {
-			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
-		}
-		if (current_event->type == TAB) {
-			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
-			delete_mode = false;
-		}
+		delete_mode = false;
 	} else if (event_initial) {
 		event_free(event_loop_number);
 		event_array[event_loop_number] = event;

@@ -72,6 +72,7 @@ int main() {
 
 		};
 		Event tab = {.type = TAB};
+		Event tab_close = {.type = TAB_CLOSE};
 
 		Event scrollbar = {.type = SCROLLBAR,
 				   .width = 80,
@@ -95,10 +96,10 @@ int main() {
 				event_add(scrollbar);
 				checkbox.clicked = val;
 				val = event_add(checkbox).clicked;
-				event_add(tab);
+				event_add(tab_close);
 			}
 			event_add(checkbox);
-			event_add(tab);
+			event_add(tab_close);
 		}
 		event_add(scrollbar);
 
