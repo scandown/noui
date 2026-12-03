@@ -83,6 +83,7 @@ int main() {
 
 		static int val = 0;
 
+		current_section = 0;
 		event_add(window);
 
 		event_add(text_box);
@@ -101,6 +102,9 @@ int main() {
 			event_add(checkbox);
 			event_add(tab_close);
 		}
+
+		current_section = 1;
+		event_add(checkbox);
 
 
 		// drawing

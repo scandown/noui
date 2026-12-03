@@ -57,6 +57,7 @@ typedef struct {
 	int max_height;
 	int gizmo_width;
 	int gizmo_height;
+	int current_section;
 	bool clicked;
 	bool is_right_of;
 
@@ -64,6 +65,7 @@ typedef struct {
 	int cursor_x;
 	int cursor_offset;
 	int border_x;
+
 } Event;
 
 
@@ -206,9 +208,10 @@ Event event_add(Event event) {
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
 
-	current_section = 1;
+	//current_section = 1;
 	if (event.type != WINDOW) {
-		event.pos[0] += current_section * SECTION_WIDTH;
+		event.current_section = current_section;
+		event.pos[0] += event.current_section * SECTION_WIDTH;
 	}
 	
 	static bool insert_mode = false;
@@ -276,11 +279,19 @@ void update_position() {
 		event_prev = &event_array[event_loop_number-1];
 	}
 
+	int previous_y = event_prev->pos[1];
+	int previous_x = event_prev->pos[0];
+
+	if (event_current->current_section != event_prev->current_section) {
+		previous_y = 0;	
+		//previous_x += event_current->current_section * SECTION_WIDTH;
+	}
+
 	if (!event_prev->is_right_of) {
-		event_current->pos[1] = event_prev->pos[1] + CONFIG_Y_SPACING;
+		event_current->pos[1] = previous_y + CONFIG_Y_SPACING;
 	} else {
-		event_current->pos[0] = event_prev->pos[0] + event_prev->width + CONFIG_X_SPACING;
-		event_current->pos[1] = event_prev->pos[1];
+		event_current->pos[0] = previous_x + event_prev->width + CONFIG_X_SPACING;
+		event_current->pos[1] = previous_y;
 	}
 }
 
