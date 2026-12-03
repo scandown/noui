@@ -101,7 +101,6 @@ int main() {
 			event_add(checkbox);
 			event_add(tab_close);
 		}
-		event_add(scrollbar);
 
 
 		// drawing

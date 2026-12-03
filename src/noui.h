@@ -72,6 +72,8 @@ Config Global_config = {0};
 
 
 
+#define SECTION_WIDTH 60
+int current_section = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_translated_array[MAX_EVENTS] = {0};
@@ -198,9 +200,16 @@ void NOUI_init() {
 		event_array[i].type = DUMMY;
 	}
 }
+
+
 Event event_add(Event event) {
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
+
+	current_section = 1;
+	if (event.type != WINDOW) {
+		event.pos[0] += current_section * SECTION_WIDTH;
+	}
 	
 	static bool insert_mode = false;
 	static bool delete_mode = false;
@@ -270,7 +279,8 @@ void update_position() {
 	if (!event_prev->is_right_of) {
 		event_current->pos[1] = event_prev->pos[1] + CONFIG_Y_SPACING;
 	} else {
-		event_current->pos[0] = event_prev->pos[0] + CONFIG_X_SPACING;
+		event_current->pos[0] = event_prev->pos[0] + event_prev->width + CONFIG_X_SPACING;
+		event_current->pos[1] = event_prev->pos[1];
 	}
 }
 
