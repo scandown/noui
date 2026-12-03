@@ -74,7 +74,7 @@ Config Global_config = {0};
 
 
 
-#define SECTION_WIDTH 60
+#define SECTION_WIDTH 200
 int current_section = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
@@ -209,8 +209,8 @@ Event event_add(Event event) {
 	Event *prev_event = &event_array[event_loop_number - 1];
 
 	//current_section = 1;
+	event.current_section = current_section;
 	if (event.type != WINDOW) {
-		event.current_section = current_section;
 		event.pos[0] += event.current_section * SECTION_WIDTH;
 	}
 	
@@ -279,12 +279,15 @@ void update_position() {
 		event_prev = &event_array[event_loop_number-1];
 	}
 
+	if (event_prev->type == WINDOW) {
+		CONFIG_Y_SPACING = 0;
+	}
+
 	int previous_y = event_prev->pos[1];
 	int previous_x = event_prev->pos[0];
 
 	if (event_current->current_section != event_prev->current_section) {
 		previous_y = 0;	
-		//previous_x += event_current->current_section * SECTION_WIDTH;
 	}
 
 	if (!event_prev->is_right_of) {

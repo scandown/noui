@@ -104,7 +104,21 @@ int main() {
 		}
 
 		current_section = 1;
-		event_add(checkbox);
+		Event check2 = event_add(checkbox);
+		if (check2.clicked) {
+			event_add(tab);
+			if (event_add(checkbox).clicked) {
+				event_add(tab);
+				event_add(scrollbar);
+				/*
+				checkbox.clicked = val;
+				val = event_add(checkbox).clicked;
+				*/
+				event_add(tab_close);
+			}
+			event_add(checkbox);
+			event_add(tab_close);
+		}
 
 
 		// drawing
