@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 typedef enum {
 	DUMMY = 0,
 	WINDOW,
@@ -208,7 +209,6 @@ Event event_add(Event event) {
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
 
-	//current_section = 1;
 	event.current_section = current_section;
 	if (event.type != WINDOW) {
 		event.pos[0] += event.current_section * SECTION_WIDTH;
@@ -237,11 +237,22 @@ Event event_add(Event event) {
 		}
 	} else if (delete_mode) {
 		//ARRAY_DELETE
+		// issue is when you have multiple tabs, deletion
+		// doesn't account for those multiple tabs
 		event_free(event_loop_number);
-		while (current_event->type != TAB_CLOSE) {
-			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
-		}
+		int tab_indent = 0;
+		tab_indent++;
 		ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
+		int tab_indent_copy = 0;
+		while (tab_indent != tab_indent_copy) {
+			if (current_event->type == TAB) {
+				tab_indent++;
+			} else if (current_event->type == TAB_CLOSE) {
+				tab_indent--;
+			}
+			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
+
+		}
 		delete_mode = false;
 	} else if (event_initial) {
 		event_free(event_loop_number);
@@ -433,6 +444,9 @@ void event_print(Event event) {
 			break;
 		case TAB:
 			type = "Tab";
+			break;
+		case TAB_CLOSE:
+			type = "Tab Close";
 			break;
 		default:
 			type = "N/A";
