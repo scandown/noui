@@ -304,6 +304,12 @@ void update_position() {
 		previous_y = 0;
 		previous_x = 0;
 	}
+	if (event_prev->type == TAB_CLOSE ||
+	    event_prev->type == TAB ) {
+		Event *event_prev_prev = &event_array[event_loop_number-2];
+		previous_y = event_prev_prev->pos[1];
+		previous_x = event_prev_prev->pos[0];
+	}
 
 
 	if (event_current->current_section != event_prev->current_section) {
@@ -516,6 +522,12 @@ void event_render() {
 			default:
 				colour = RED;
 				break;
+		}
+
+		if (event->type == TAB ||
+		    event->type == TAB_CLOSE) {
+			i++;
+			continue;
 		}
 
 
