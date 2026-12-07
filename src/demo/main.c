@@ -65,6 +65,7 @@ int main() {
 				.width = 180,
 				.height = 30
 		};
+		Event end = {.type = END};
 
 		Event checkbox = {.type = CHECKBOX,
 				  .width = 30,
@@ -81,14 +82,18 @@ int main() {
 				   .gizmo_height = scrollbar.height
 		};
 
-		static int val = 0;
+		static float val = 0;
+
+		int player_x = val * SCR_WIDTH;
+
+		DrawRectangle(player_x, 0, 100, 100, RED);
 
 		current_section = 0;
 		event_add(window);
 
 		event_add(text_box);
 		event_add(text_box);
-		event_add(scrollbar);
+		val = event_add(scrollbar).gizmo_x_percentage;
 		Event check = event_add(checkbox);
 		if (check.clicked) {
 			event_add(tab);
@@ -100,6 +105,9 @@ int main() {
 			event_add(checkbox);
 			event_add(tab_close);
 		}
+
+
+		/*
 		event_add(scrollbar);
 
 		current_section = 1;
@@ -108,13 +116,17 @@ int main() {
 			event_add(tab);
 			if (event_add(checkbox).clicked) {
 				event_add(tab);
-				event_add(scrollbar);
+				val = event_add(scrollbar).gizmo_x_percentage;
 				event_add(tab_close);
 			}
 			event_add(checkbox);
 			event_add(tab_close);
 		}
+		//event_add(checkbox);
 
+		*/
+
+		event_add(end);
 
 		// drawing
 		event_render();

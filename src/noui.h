@@ -15,7 +15,8 @@ typedef enum {
 	TEXT_INPUT,
 	TEXT,
 	TAB,
-	TAB_CLOSE
+	TAB_CLOSE,
+	END
 } Event_Type;
 
 typedef enum {
@@ -251,7 +252,6 @@ Event event_add(Event event) {
 				tab_indent--;
 			}
 			ARRAY_REMOVE(event_array, MAX_EVENTS, event_loop_number);
-
 		}
 		delete_mode = false;
 	} else if (event_initial) {
