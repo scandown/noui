@@ -80,7 +80,7 @@ Config Global_config = {0};
 int current_section = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
-Event event_translated_array[MAX_EVENTS] = {0};
+Event event_array_translated[MAX_EVENTS] = {0};
 int event_loop_number = 0;
 
 void NOUI_init();
@@ -89,6 +89,7 @@ Event event_logic();
 void event_render();
 void event_start(float delta_time);
 void update_position();
+void event_translate();
 void event_update_data();
 void event_end();
 void event_array_free();
@@ -313,29 +314,25 @@ Event event_logic() {
 	Vector2 pos = GetMousePosition();
 	int mouse_pos[] = {(int)pos.x, (int)pos.y};
 
-	if (IsKeyDown(KEY_M)) {
-		event_translated_array[0].pos[0] = mouse_pos[0];
-		event_translated_array[0].pos[1] = mouse_pos[1];
-	}
-
 	Event *event = &event_array[event_loop_number];
+	Event *event_translated = &event_array_translated[event_loop_number];
 
 	if (event->type == SCROLLBAR) {
-		int gizmo_pos[2] = {event->pos[0] + event->width * event->gizmo_x_percentage,
-					event->pos[1] + event->height * event->gizmo_y_percentage};
-		Rect gizmo_square = {gizmo_pos[0], gizmo_pos[1], event->gizmo_width, event->gizmo_height};
+		int gizmo_pos[2] = {event_translated->pos[0] + event_translated->width * event_translated->gizmo_x_percentage,
+					event_translated->pos[1] + event_translated->height * event_translated->gizmo_y_percentage};
+		Rect gizmo_square = {gizmo_pos[0], gizmo_pos[1], event_translated->gizmo_width, event_translated->gizmo_height};
 		bool gizmo_collide = AABB_detect_point(gizmo_square, mouse_pos);
 
 		if (gizmo_collide && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-			if (event->gizmo_width == event->width) {
+			if (event_translated->gizmo_width == event_translated->width) {
 				float percentage_along_scrollbar =
-					(float)(mouse_pos[1] - event->pos[1] - event->gizmo_height / 2) / event->height;
+					(float)(mouse_pos[1] - event_translated->pos[1] - event_translated->gizmo_height / 2) / event_translated->height;
 				percentage_along_scrollbar = NOUI_clampf(percentage_along_scrollbar, 0.0, 1.0);
 				event->gizmo_y_percentage = percentage_along_scrollbar;
-			} else if (event->gizmo_height == event->height) {
+			} else if (event_translated->gizmo_height == event_translated->height) {
 				// get percentage of mouse to scrollbar
 				float percentage_along_scrollbar =
-					(float)(mouse_pos[0] - event->pos[0] - event->gizmo_width / 2) / event->width;
+					(float)(mouse_pos[0] - event_translated->pos[0] - event_translated->gizmo_width / 2) / event_translated->width;
 				percentage_along_scrollbar = NOUI_clampf(percentage_along_scrollbar, 0.0, 1.0);
 				event->gizmo_x_percentage = percentage_along_scrollbar;
 			}
@@ -343,7 +340,7 @@ Event event_logic() {
 	}
 
 	if (event->type == CHECKBOX) {
-		Rect square = {event->pos[0], event->pos[1], event->width, event->height};
+		Rect square = {event_translated->pos[0], event_translated->pos[1], event_translated->width, event_translated->height};
 		bool collide = AABB_detect_point(square, mouse_pos);
 
 		if (collide && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -352,7 +349,7 @@ Event event_logic() {
 	}
 
 	if (event->type == TEXT_INPUT) {
-		Rect square = {event->pos[0], event->pos[1], event->width, event->height};
+		Rect square = {event_translated->pos[0], event_translated->pos[1], event_translated->width, event_translated->height};
 		bool collide = AABB_detect_point(square, mouse_pos);
 
 		if (collide && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -469,13 +466,31 @@ void event_array_print() {
 		i++;
 	}
 }
+void event_translate() {
+	int translate_x = 0;
+	int translate_y = 0;
+	for (int i = 0; i < MAX_EVENTS; ++i) {
+		if (event_array[i].type == WINDOW) {
+			translate_x = event_array[i].pos[0];
+			translate_y = event_array[i].pos[1];
+			event_array_translated[i] = event_array[i];
+			event_array_translated[i].pos[0] = translate_x;
+			event_array_translated[i].pos[1] = translate_y;
+		} else {
+			event_array_translated[i] = event_array[i];
+			event_array_translated[i].pos[0] += translate_x;
+			event_array_translated[i].pos[1] += translate_y;
+		}
+	}
+
+}
 
 void event_render() {
 	int i = 0;
 	while (i < event_loop_number) {
 		Color colour = RED;
 		Color gizmo_colour = GREEN;
-		Event *event = &event_array[i];
+		Event *event = &event_array_translated[i];
 		switch (event->type) {
 			case WINDOW:
 				colour = GRAY;
@@ -494,6 +509,7 @@ void event_render() {
 				colour = RED;
 				break;
 		}
+
 
 
 		DrawRectangle(event->pos[0],

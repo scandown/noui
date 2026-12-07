@@ -56,7 +56,7 @@ int main() {
 		}
 
 		Event window = {.type = WINDOW,
-				.pos = {0, 0},
+				.pos = {100, 0},
 				.width = 300,
 				.height = 300
 		};
@@ -107,28 +107,10 @@ int main() {
 		}
 
 
-		/*
-		event_add(scrollbar);
-
-		current_section = 1;
-		Event check2 = event_add(checkbox);
-		if (check2.clicked) {
-			event_add(tab);
-			if (event_add(checkbox).clicked) {
-				event_add(tab);
-				val = event_add(scrollbar).gizmo_x_percentage;
-				event_add(tab_close);
-			}
-			event_add(checkbox);
-			event_add(tab_close);
-		}
-		//event_add(checkbox);
-
-		*/
-
-		event_add(end);
 
 		// drawing
+		event_add(end);
+		event_translate();
 		event_render();
 		EndDrawing();
 		event_end();
