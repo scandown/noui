@@ -56,7 +56,7 @@ int main() {
 		}
 
 		Event window = {.type = WINDOW,
-				.pos = {100, 0},
+				.pos = {0, 0},
 				.width = 300,
 				.height = 300
 		};
@@ -87,6 +87,13 @@ int main() {
 		int player_x = val * SCR_WIDTH;
 
 		DrawRectangle(player_x, 0, 100, 100, RED);
+
+		Vector2 mPos = GetMousePosition();
+		bool mkey = IsKeyDown(KEY_M);
+		if (mkey) {
+			event_array[0].pos[0] = mPos.x;
+			event_array[0].pos[1] = mPos.y;
+		}
 
 		current_section = 0;
 		event_add(window);

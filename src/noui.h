@@ -291,12 +291,18 @@ void update_position() {
 		event_prev = &event_array[event_loop_number-1];
 	}
 
-	if (event_prev->type == WINDOW) {
-		CONFIG_Y_SPACING = 0;
+	if (event_current->type == WINDOW) {
+		return;
 	}
 
 	int previous_y = event_prev->pos[1];
 	int previous_x = event_prev->pos[0];
+	if (event_prev->type == WINDOW) {
+		CONFIG_Y_SPACING = 0;
+		previous_y = 0;
+		previous_x = 0;
+	}
+
 
 	if (event_current->current_section != event_prev->current_section) {
 		previous_y = 0;	
