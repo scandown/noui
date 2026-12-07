@@ -88,15 +88,16 @@ int main() {
 
 		DrawRectangle(player_x, 0, 100, 100, RED);
 
+		current_section = 0;
+		int win_index = event_add(window).event_index;
+
 		Vector2 mPos = GetMousePosition();
 		bool mkey = IsKeyDown(KEY_M);
 		if (mkey) {
-			event_array[0].pos[0] = mPos.x;
-			event_array[0].pos[1] = mPos.y;
+			event_array[win_index].pos[0] = mPos.x;
+			event_array[win_index].pos[1] = mPos.y;
 		}
 
-		current_section = 0;
-		event_add(window);
 
 		event_add(text_box);
 		event_add(text_box);

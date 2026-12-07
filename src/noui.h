@@ -68,6 +68,7 @@ typedef struct {
 	int cursor_offset;
 	int border_x;
 
+	int event_index;
 } Event;
 
 
@@ -208,6 +209,7 @@ void NOUI_init() {
 
 
 Event event_add(Event event) {
+	event.event_index = event_loop_number;
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
 
