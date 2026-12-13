@@ -89,6 +89,7 @@ Config Global_config = {0,
 
 #define SECTION_WIDTH 200
 int current_section = 0;
+int subsection_row_count = 1;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
@@ -548,12 +549,21 @@ void event_render() {
 		}
 
 
+		switch (event_read->type) {
+			case TEXT_INPUT:
+			case SCROLLBAR:
+				event_read->width = SECTION_WIDTH / subsection_row_count;
+				break;
+			default:
+				break;
+		}
 
 		DrawRectangle(event_read->pos[0],
 				event_read->pos[1],
 				event_read->width,
 				event_read->height,
 				colour);
+
 
 		int text_pos[2];
 		int text_width = MeasureText(event_read->displayed_text, font_size);
