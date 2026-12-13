@@ -393,9 +393,9 @@ Event event_logic() {
 					event->cursor_x--;
 				}
 			} else if (key_letter == NOUI_BACKSPACE) {
-				if (event->str.count > 0) {
+				if (event->str.count + event->cursor_x > 0) {
 					event->str.count--;
-					event->str.items[event->str.count-1] = '\0';
+					event->str.items[event->str.count + event->cursor_x] = '\0';
 				}
 			} else if (key_letter > 0) {
 				if (event->cursor_x == 0) {
