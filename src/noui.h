@@ -88,7 +88,7 @@ Config Global_config = {0,
 
 #define SECTION_WIDTH 200
 int current_section = 0;
-int subsection_row_count = 2;
+int subsection_row_count = 1;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
