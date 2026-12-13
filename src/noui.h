@@ -274,6 +274,7 @@ Event event_add_text(Event event, char *displayed_text) {
 	}
 
 	Event new_event = {0};
+	event_translate();
 	update_position();
 	new_event = event_logic(event);
 	if (event.type != WINDOW) {
@@ -300,11 +301,13 @@ void event_free(int index) {
 void update_position() {
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
+	Event *event_read_prev = &dummy;
 	Event *event_prev = &dummy;
 
 
 	if (event_loop_number > 0) {
-		event_prev = &event_array[event_loop_number-1];
+		event_prev = &event_array[event_loop_number - 1];
+		event_read_prev = &event_array_translated[event_loop_number - 1];
 	}
 
 	if (event_current->type == WINDOW) {
@@ -333,12 +336,21 @@ void update_position() {
 	}
 
 
+	switch (event_read_prev->type) {
+		case TEXT_INPUT:
+		case SCROLLBAR:
+			event_read_prev->width = SECTION_WIDTH / subsection_row_count;
+			break;
+		default:
+			break;
+	}
+
 
 	bool is_subsection_maxed = (event_loop_number_no_window % subsection_row_count) == 0;
 	if (is_subsection_maxed) {
 		event_current->pos[1] = previous_y + y_spacing_copy;
 	} else {
-		event_current->pos[0] = previous_x + event_prev->width + x_spacing_copy;
+		event_current->pos[0] = previous_x + event_read_prev->width + x_spacing_copy;
 		event_current->pos[1] = previous_y;
 	}
 }
@@ -503,20 +515,19 @@ void event_array_print() {
 	}
 }
 void event_translate() {
-	int translate_x = 0;
-	int translate_y = 0;
-	for (int i = 0; i < MAX_EVENTS; ++i) {
-		if (event_array[i].type == WINDOW) {
-			translate_x = event_array[i].pos[0];
-			translate_y = event_array[i].pos[1];
-			event_array_translated[i] = event_array[i];
-			event_array_translated[i].pos[0] = translate_x;
-			event_array_translated[i].pos[1] = translate_y;
-		} else {
-			event_array_translated[i] = event_array[i];
-			event_array_translated[i].pos[0] += translate_x;
-			event_array_translated[i].pos[1] += translate_y;
-		}
+	static int translate_x = 0;
+	static int translate_y = 0;
+	int i = event_loop_number;
+	if (event_array[i].type == WINDOW) {
+		translate_x = event_array[i].pos[0];
+		translate_y = event_array[i].pos[1];
+		event_array_translated[i] = event_array[i];
+		event_array_translated[i].pos[0] = translate_x;
+		event_array_translated[i].pos[1] = translate_y;
+	} else {
+		event_array_translated[i] = event_array[i];
+		event_array_translated[i].pos[0] += translate_x;
+		event_array_translated[i].pos[1] += translate_y;
 	}
 
 }
@@ -556,15 +567,6 @@ void event_render() {
 			continue;
 		}
 
-
-		switch (event_read->type) {
-			case TEXT_INPUT:
-			case SCROLLBAR:
-				event_read->width = SECTION_WIDTH / subsection_row_count;
-				break;
-			default:
-				break;
-		}
 
 		DrawRectangle(event_read->pos[0],
 				event_read->pos[1],

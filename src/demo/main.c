@@ -105,12 +105,12 @@ int main() {
 
 
 		event_add(text_box);
+		event_add(scrollbar);
+
+		event_add(scrollbar);
 		event_add(text_box);
 
-		event_add(scrollbar);
-		event_add(scrollbar);
-
-		event_add(scrollbar);
+		event_add(text_box);
 		event_add(scrollbar);
 
 		event_add(scrollbar);
@@ -119,7 +119,6 @@ int main() {
 
 		// drawing
 		event_add(end);
-		event_translate();
 		event_render();
 		EndDrawing();
 		event_end();
