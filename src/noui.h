@@ -504,13 +504,14 @@ void event_render() {
 	while (i < event_loop_number) {
 		Color colour = RED;
 		Color gizmo_colour = GREEN;
-		Event *event = &event_array_translated[i];
-		switch (event->type) {
+		Event *event_read = &event_array_translated[i];
+		Event *event_write = &event_array[i];
+		switch (event_read->type) {
 			case WINDOW:
 				colour = GRAY;
 				break;
 			case CHECKBOX:
-				if (event->clicked) {
+				if (event_read->clicked) {
 					colour = LIGHTGRAY;
 				} else {
 					colour = DARKGRAY;
@@ -524,52 +525,52 @@ void event_render() {
 				break;
 		}
 
-		if (event->type == TAB ||
-		    event->type == TAB_CLOSE) {
+		if (event_read->type == TAB ||
+		    event_read->type == TAB_CLOSE) {
 			i++;
 			continue;
 		}
 
 
 
-		DrawRectangle(event->pos[0],
-				event->pos[1],
-				event->width,
-				event->height,
+		DrawRectangle(event_read->pos[0],
+				event_read->pos[1],
+				event_read->width,
+				event_read->height,
 				colour);
 
-		if (event->type == SCROLLBAR) {
-			DrawRectangle(event->pos[0] + event->width * event->gizmo_x_percentage,
-					event->pos[1] + event->height * event->gizmo_y_percentage,
-					event->gizmo_width,
-					event->gizmo_height,
+		if (event_read->type == SCROLLBAR) {
+			DrawRectangle(event_read->pos[0] + event_read->width * event_read->gizmo_x_percentage,
+					event_read->pos[1] + event_read->height * event_read->gizmo_y_percentage,
+					event_read->gizmo_width,
+					event_read->gizmo_height,
 					gizmo_colour);
 		}
 
-		if (event->type == TEXT_INPUT) {
-			int font_size = event->height;
+		if (event_read->type == TEXT_INPUT) {
+			int font_size = event_read->height;
 
 			int border_width = 8;
-			int border_start = event->border_x;
-			int border_end = event->border_x + border_width;
+			int border_start = event_read->border_x;
+			int border_end = border_start + border_width;
 
-			if (event->cursor_x + event->str.count - 1 < border_start - 2) {
-				event->border_x--;
+			if (event_read->cursor_x + event_read->str.count - 1 < border_start - 2) {
+				event_write->border_x--;
 			}
-			if (event->cursor_x + event->str.count - 1 > border_end) {
-				event->border_x++;
+			if (event_read->cursor_x + event_read->str.count - 1 > border_end) {
+				event_write->border_x++;
 			}
 
-			int text_width = MeasureText(event->str.items, font_size);
+			int text_width = MeasureText(event_read->str.items, font_size);
 
 
-			int text_offset = event->width - text_width;
+			int text_offset = event_read->width - text_width;
 			if (text_offset > 0) {
 				text_offset = 0;
 			}
 			if (border_start > 0) {
 				char start_to_border_start[border_start];
-				memcpy(start_to_border_start, event->str.items, border_start);
+				memcpy(start_to_border_start, event_read->str.items, border_start);
 				start_to_border_start[border_start-1] = '\0';
 
 				text_offset = -MeasureText(start_to_border_start, font_size);
@@ -578,22 +579,25 @@ void event_render() {
 
 
 
+
+
 			// cursor
 			int cursor_width = 10;
-			int cursor_height = event->height;
+			int cursor_height = event_read->height;
 			Color cursor_colour = DARKGRAY;
-			char str[event->str.count + event->cursor_x + 1];
+			char str[event_read->str.count + event_read->cursor_x + 1];
 			memset(str, 0, sizeof(str));
-			strncpy(str, event->str.items, event->str.count + event->cursor_x);
+			strncpy(str, event_read->str.items, event_read->str.count + event_read->cursor_x);
 			int x = MeasureText(str, font_size);
 
 			// text
-			int text_x = event->pos[0] + text_offset;
+			int text_x = event_read->pos[0] + text_offset;
 			int cursor_pos = x + text_x;
-			int text_pos = text_x;
 
-			BeginScissorMode(event->pos[0], event->pos[1], event->width, event->height);
-			DrawText(event->str.items, text_pos, event->pos[1], font_size, BLACK);
+			int text_pos = event_read->pos[0] + text_offset;
+
+			BeginScissorMode(event_read->pos[0], event_read->pos[1], event_read->width, event_read->height);
+			DrawText(event_read->str.items, text_pos, event_read->pos[1], font_size, BLACK);
 			EndScissorMode();
 
 
@@ -605,9 +609,10 @@ void event_render() {
 				is_flashed = !is_flashed;
 				cursor_flash = 0;
 			}
+			is_flashed = true;
 			if (is_flashed) {
 				if (Global_config.selected_button_index == i) {
-					DrawRectangle(cursor_pos, event->pos[1], cursor_width, cursor_height, cursor_colour);
+					DrawRectangle(cursor_pos, event_read->pos[1], cursor_width, cursor_height, cursor_colour);
 				}
 			}
 
