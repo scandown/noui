@@ -63,6 +63,8 @@ typedef struct {
 	bool clicked;
 	bool is_right_of;
 
+	char *displayed_text;
+
 	String_Dynamic str;
 	int cursor_x;
 	int cursor_offset;
@@ -85,7 +87,8 @@ Event event_array_translated[MAX_EVENTS] = {0};
 int event_loop_number = 0;
 
 void NOUI_init();
-Event event_add(Event event);
+Event event_add_text(Event event, char *displayed_text);
+#define event_add(event) event_add_text(event, NULL)
 Event event_logic();
 void event_render();
 void event_start(float delta_time);
@@ -208,8 +211,9 @@ void NOUI_init() {
 }
 
 
-Event event_add(Event event) {
+Event event_add_text(Event event, char *displayed_text) {
 	event.event_index = event_loop_number;
+	event.displayed_text = displayed_text;
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
 
@@ -241,8 +245,6 @@ Event event_add(Event event) {
 		}
 	} else if (delete_mode) {
 		//ARRAY_DELETE
-		// issue is when you have multiple tabs, deletion
-		// doesn't account for those multiple tabs
 		event_free(event_loop_number);
 		int tab_indent = 0;
 		tab_indent++;
@@ -506,6 +508,7 @@ void event_render() {
 		Color gizmo_colour = GREEN;
 		Event *event_read = &event_array_translated[i];
 		Event *event_write = &event_array[i];
+		int font_size = event_read->height;
 		switch (event_read->type) {
 			case WINDOW:
 				colour = GRAY;
@@ -545,10 +548,12 @@ void event_render() {
 					event_read->gizmo_width,
 					event_read->gizmo_height,
 					gizmo_colour);
+			int text_width = MeasureText(event_read->displayed_text, font_size);
+			DrawText(event_read->displayed_text, event_read->pos[0] + event_read->width / 2 - text_width / 2,
+					event_read->pos[1], font_size, BLACK);
 		}
 
 		if (event_read->type == TEXT_INPUT) {
-			int font_size = event_read->height;
 
 			int border_width = 8;
 			int border_start = event_read->border_x;

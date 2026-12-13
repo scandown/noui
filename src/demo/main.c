@@ -101,7 +101,7 @@ int main() {
 
 		event_add(text_box);
 		event_add(text_box);
-		val = event_add(scrollbar).gizmo_x_percentage;
+		val = event_add_text(scrollbar, "Hi").gizmo_x_percentage;
 		Event check = event_add(checkbox);
 		if (check.clicked) {
 			event_add(tab);
