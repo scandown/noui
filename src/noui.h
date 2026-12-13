@@ -10,6 +10,7 @@ typedef enum {
 	DUMMY = 0,
 	WINDOW,
 	CHECKBOX,
+	BUTTON,
 	RADIOBOX,
 	SCROLLBAR,
 	TEXT_INPUT,
@@ -40,6 +41,9 @@ typedef struct {
 	int pressed_key;
 	int selected_button_index;
 	float delta_time;
+
+	int y_spacing;
+	int x_spacing;
 } Config;
 
 typedef struct {
@@ -74,7 +78,11 @@ typedef struct {
 } Event;
 
 
-Config Global_config = {0};
+// default config
+Config Global_config = {0,
+	.x_spacing = 10,
+	.y_spacing = 50
+};
 
 
 
@@ -286,8 +294,6 @@ void event_free(int index) {
 
 
 void update_position() {
-	int CONFIG_Y_SPACING = 50;
-	int CONFIG_X_SPACING = 10;
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
 	Event *event_prev = &dummy;
@@ -298,11 +304,13 @@ void update_position() {
 	if (event_current->type == WINDOW) {
 		return;
 	}
+	int y_spacing_copy = Global_config.y_spacing;
+	int x_spacing_copy = Global_config.x_spacing;
 
 	int previous_y = event_prev->pos[1];
 	int previous_x = event_prev->pos[0];
 	if (event_prev->type == WINDOW) {
-		CONFIG_Y_SPACING = 0;
+		y_spacing_copy = 0;
 		previous_y = 0;
 		previous_x = 0;
 	}
@@ -319,9 +327,9 @@ void update_position() {
 	}
 
 	if (!event_prev->is_right_of) {
-		event_current->pos[1] = previous_y + CONFIG_Y_SPACING;
+		event_current->pos[1] = previous_y + y_spacing_copy;
 	} else {
-		event_current->pos[0] = previous_x + event_prev->width + CONFIG_X_SPACING;
+		event_current->pos[0] = previous_x + event_prev->width + x_spacing_copy;
 		event_current->pos[1] = previous_y;
 	}
 }
@@ -355,7 +363,7 @@ Event event_logic() {
 		}
 	}
 
-	if (event->type == CHECKBOX) {
+	if (event->type == CHECKBOX || event->type == BUTTON) {
 		Rect square = {event_translated->pos[0], event_translated->pos[1], event_translated->width, event_translated->height};
 		bool collide = AABB_detect_point(square, mouse_pos);
 
@@ -440,6 +448,9 @@ void event_print(Event event) {
 		case CHECKBOX:
 			type = "Checkbox";
 			break;
+		case BUTTON:
+			type = "Button";
+			break;
 		case RADIOBOX:
 			type = "Radiobox";
 			break;
@@ -513,6 +524,7 @@ void event_render() {
 			case WINDOW:
 				colour = GRAY;
 				break;
+			case BUTTON:
 			case CHECKBOX:
 				if (event_read->clicked) {
 					colour = LIGHTGRAY;
@@ -542,7 +554,11 @@ void event_render() {
 				event_read->height,
 				colour);
 
-		if (event_read->type == SCROLLBAR) {
+		if (event_read->type == CHECKBOX) {
+			DrawText(event_read->displayed_text, event_read->pos[0] + event_read->width + Global_config.x_spacing,
+					event_read->pos[1], font_size, BLACK);
+		}
+		else if (event_read->type == SCROLLBAR) {
 			DrawRectangle(event_read->pos[0] + event_read->width * event_read->gizmo_x_percentage,
 					event_read->pos[1] + event_read->height * event_read->gizmo_y_percentage,
 					event_read->gizmo_width,
@@ -552,8 +568,7 @@ void event_render() {
 			DrawText(event_read->displayed_text, event_read->pos[0] + event_read->width / 2 - text_width / 2,
 					event_read->pos[1], font_size, BLACK);
 		}
-
-		if (event_read->type == TEXT_INPUT) {
+		else if (event_read->type == TEXT_INPUT) {
 
 			int border_width = 8;
 			int border_start = event_read->border_x;

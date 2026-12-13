@@ -112,7 +112,7 @@ int main() {
 			event_add(tab);
 			if (event_add(checkbox).clicked) {
 				event_add(tab);
-				event_add(checkbox);
+				event_add_text(checkbox, "hello");
 				event_add(tab_close);
 			}
 			event_add(checkbox);
