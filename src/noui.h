@@ -450,6 +450,7 @@ Event event_logic() {
 
 void event_end() {
 	event_loop_number = 0;
+	event_loop_number_no_window = 0;
 }
 
 
