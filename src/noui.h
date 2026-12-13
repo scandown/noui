@@ -93,6 +93,7 @@ int subsection_row_count = 2;
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
 int event_loop_number = 0;
+int event_loop_number_no_window = 0;
 
 void NOUI_init();
 Event event_add_text(Event event, char *displayed_text);
@@ -275,6 +276,9 @@ Event event_add_text(Event event, char *displayed_text) {
 	Event new_event = {0};
 	update_position();
 	new_event = event_logic(event);
+	if (event.type != WINDOW) {
+		event_loop_number_no_window++;
+	}
 	event_loop_number++;
 
 
@@ -330,7 +334,7 @@ void update_position() {
 
 
 
-	bool is_subsection_maxed = (event_loop_number % subsection_row_count) == 0;
+	bool is_subsection_maxed = (event_loop_number_no_window % subsection_row_count) == 0;
 	if (is_subsection_maxed) {
 		event_current->pos[1] = previous_y + y_spacing_copy;
 	} else {
