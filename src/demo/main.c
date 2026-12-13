@@ -107,21 +107,13 @@ int main() {
 		event_add(text_box);
 		event_add(text_box);
 
-		char val_str[4] = {0};
-		snprintf(val_str, sizeof(val_str) / sizeof(char), "%d", (int)(val * 255));
-		val = event_add_text(scrollbar, val_str).gizmo_x_percentage;
-		bg_colour.r = val * 255;
-		Event check = event_add(checkbox);
-		if (check.clicked) {
-			event_add(tab);
-			if (event_add(checkbox).clicked) {
-				event_add(tab);
-				event_add_text(checkbox, "hello");
-				event_add(tab_close);
-			}
-			event_add_text(button, "hello");
-			event_add(tab_close);
-		}
+		event_add(scrollbar);
+		event_add(scrollbar);
+
+		event_add(scrollbar);
+		event_add(scrollbar);
+
+		event_add(scrollbar);
 
 
 

@@ -65,7 +65,6 @@ typedef struct {
 	int gizmo_height;
 	int current_section;
 	bool clicked;
-	bool is_right_of;
 
 	char *displayed_text;
 
@@ -89,7 +88,7 @@ Config Global_config = {0,
 
 #define SECTION_WIDTH 200
 int current_section = 0;
-int subsection_row_count = 1;
+int subsection_row_count = 2;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
@@ -298,6 +297,8 @@ void update_position() {
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
 	Event *event_prev = &dummy;
+
+
 	if (event_loop_number > 0) {
 		event_prev = &event_array[event_loop_number-1];
 	}
@@ -327,7 +328,10 @@ void update_position() {
 		previous_y = 0;	
 	}
 
-	if (!event_prev->is_right_of) {
+
+
+	bool is_subsection_maxed = (event_loop_number % subsection_row_count) == 0;
+	if (is_subsection_maxed) {
 		event_current->pos[1] = previous_y + y_spacing_copy;
 	} else {
 		event_current->pos[0] = previous_x + event_prev->width + x_spacing_copy;
