@@ -519,7 +519,8 @@ void event_render() {
 		Color gizmo_colour = GREEN;
 		Event *event_read = &event_array_translated[i];
 		Event *event_write = &event_array[i];
-		int font_size = event_read->height;
+		float font_scale = 1 / 1.5;
+		int font_size = event_read->height * font_scale;
 		switch (event_read->type) {
 			case WINDOW:
 				colour = GRAY;
@@ -554,9 +555,17 @@ void event_render() {
 				event_read->height,
 				colour);
 
+		int text_pos[2];
+		int text_width = MeasureText(event_read->displayed_text, font_size);
+		text_pos[0] = event_read->pos[0] + event_read->width / 2 - text_width / 2;
+		text_pos[1] = event_read->pos[1] + event_read->height / 2 - font_size / 2;
+
 		if (event_read->type == CHECKBOX) {
 			DrawText(event_read->displayed_text, event_read->pos[0] + event_read->width + Global_config.x_spacing,
 					event_read->pos[1], font_size, BLACK);
+		}
+		else if (event_read->type == BUTTON) {
+			DrawText(event_read->displayed_text, text_pos[0], text_pos[1], font_size, BLACK);
 		}
 		else if (event_read->type == SCROLLBAR) {
 			DrawRectangle(event_read->pos[0] + event_read->width * event_read->gizmo_x_percentage,
@@ -564,9 +573,7 @@ void event_render() {
 					event_read->gizmo_width,
 					event_read->gizmo_height,
 					gizmo_colour);
-			int text_width = MeasureText(event_read->displayed_text, font_size);
-			DrawText(event_read->displayed_text, event_read->pos[0] + event_read->width / 2 - text_width / 2,
-					event_read->pos[1], font_size, BLACK);
+			DrawText(event_read->displayed_text, text_pos[0], text_pos[1], font_size, BLACK);
 		}
 		else if (event_read->type == TEXT_INPUT) {
 

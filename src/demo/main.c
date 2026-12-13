@@ -71,6 +71,10 @@ int main() {
 		Event checkbox = {.type = CHECKBOX,
 				  .width = 30,
 				  .height = 30
+		};
+		Event button = {.type = BUTTON,
+				  .width = 60,
+				  .height = 30
 
 		};
 		Event tab = {.type = TAB};
@@ -115,7 +119,7 @@ int main() {
 				event_add_text(checkbox, "hello");
 				event_add(tab_close);
 			}
-			event_add(checkbox);
+			event_add_text(button, "hello");
 			event_add(tab_close);
 		}
 
