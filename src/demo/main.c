@@ -104,7 +104,7 @@ int main() {
 		event_add(text_box);
 
 		char val_str[4] = {0};
-		sprintf(val_str, "%d", (int)(val * 255));
+		snprintf(val_str, sizeof(val_str) / sizeof(char), "%d", (int)(val * 255));
 		val = event_add_text(scrollbar, val_str).gizmo_x_percentage;
 		bg_colour.r = val * 255;
 		Event check = event_add(checkbox);
