@@ -302,6 +302,7 @@ void update_position() {
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
 	Event *event_read_prev = &dummy;
+	Event *event_read = &event_array_translated[event_loop_number];
 	Event *event_prev = &dummy;
 
 
@@ -336,10 +337,10 @@ void update_position() {
 	}
 
 
-	switch (event_read_prev->type) {
+	switch (event_read->type) {
 		case TEXT_INPUT:
 		case SCROLLBAR:
-			event_read_prev->width = SECTION_WIDTH / subsection_row_count;
+			event_read->width = SECTION_WIDTH / subsection_row_count;
 			break;
 		default:
 			break;
