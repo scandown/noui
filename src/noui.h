@@ -394,8 +394,8 @@ Event event_logic() {
 				}
 			} else if (key_letter == NOUI_BACKSPACE) {
 				if (event->str.count + event->cursor_x > 0) {
+					ARRAY_REMOVE(event->str.items, event->str.count, event->str.count + event->cursor_x - 1);
 					event->str.count--;
-					event->str.items[event->str.count + event->cursor_x] = '\0';
 				}
 			} else if (key_letter > 0) {
 				if (event->cursor_x == 0) {
