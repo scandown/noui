@@ -30,10 +30,11 @@ int main() {
 #endif
 
 
+	Color bg_colour = BLACK;
 	while (!WindowShouldClose()) {
 		event_start(GetFrameTime());
 
-		ClearBackground(BLACK);
+		ClearBackground(bg_colour);
 
 		BeginDrawing();
 
@@ -101,7 +102,11 @@ int main() {
 
 		event_add(text_box);
 		event_add(text_box);
-		val = event_add_text(scrollbar, "Hi").gizmo_x_percentage;
+
+		char val_str[4] = {0};
+		sprintf(val_str, "%d", (int)(val * 255));
+		val = event_add_text(scrollbar, val_str).gizmo_x_percentage;
+		bg_colour.r = val * 255;
 		Event check = event_add(checkbox);
 		if (check.clicked) {
 			event_add(tab);
