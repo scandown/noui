@@ -111,6 +111,7 @@ int main() {
 		//subsection_row_count = 3;
 		event_add(scrollbar);
 		event_add(text_box);
+		event_add(text_box);
 		subsection_row_count = 2;
 
 		event_add(text_box);

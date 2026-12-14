@@ -347,9 +347,13 @@ void update_position() {
 	}
 
 
+	static int prev_subsection_row_count = 0;
 	bool is_subsection_maxed = (event_loop_number_no_window % subsection_row_count) == 0;
-	if (is_subsection_maxed) {
+
+	if (prev_subsection_row_count != subsection_row_count || is_subsection_maxed) {
+		prev_subsection_row_count = subsection_row_count;
 		event_current->pos[1] = previous_y + y_spacing_copy;
+		event_loop_number_no_window = 0;
 	} else {
 		event_current->pos[0] = previous_x + event_read_prev->width + x_spacing_copy;
 		event_current->pos[1] = previous_y;
