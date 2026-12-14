@@ -103,30 +103,23 @@ int main() {
 			event_array[win_index].pos[1] = mPos.y;
 		}
 
+		subsection_num = 0;
+		event_add(checkbox);
+		event_add(checkbox);
 
-		subsection_row_count = 4;
-		if (event_add(checkbox).clicked) {
-			checkbox.clicked = false;
-			event_add(tab);
-			subsection_row_count = 2;
-			event_add(scrollbar);
-			event_add(text_box);
-			event_add(scrollbar);
-			event_add_text(checkbox, "tabbed");
-			event_add_text(checkbox, "tabbed");
-			event_add_text(checkbox, "tabbed");
-			event_add_text(checkbox, "tabbed");
-			//event_add(checkbox);
-			event_add(tab_close);
-		}
+		subsection_num = 1;
+		event_add(checkbox);
+		event_add(checkbox);
+		event_add(checkbox);
 
-		/*
-		event_add(text_box);
+		subsection_num = 0;
+		event_add(checkbox);
+		event_add(checkbox);
+
+		subsection_num = 1;
 		event_add(scrollbar);
 
-		event_add(scrollbar);
-		*/
-
+		subsection_num = 1;
 
 
 		// drawing

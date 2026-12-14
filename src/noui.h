@@ -89,6 +89,7 @@ Config Global_config = {0,
 #define SECTION_WIDTH 200
 int current_section = 0;
 int subsection_row_count = 1;
+int subsection_num = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
@@ -301,34 +302,27 @@ void event_free(int index) {
 void update_position() {
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
-	Event *event_read_prev = &dummy;
-	Event *event_read = &event_array[event_loop_number];
 	Event *event_prev = &dummy;
 
 
 	if (event_loop_number > 0) {
 		event_prev = &event_array[event_loop_number - 1];
-		event_read_prev = &event_array[event_loop_number - 1];
 	}
 
 	if (event_current->type == WINDOW) {
 		return;
 	}
 	int y_spacing_copy = Global_config.y_spacing;
-	int x_spacing_copy = Global_config.x_spacing;
 
 	int previous_y = event_prev->pos[1];
-	int previous_x = event_prev->pos[0];
 	if (event_prev->type == WINDOW) {
 		y_spacing_copy = 0;
 		previous_y = 0;
-		previous_x = 0;
 	}
 	if (event_prev->type == TAB_CLOSE ||
 	    event_prev->type == TAB ) {
 		Event *event_prev_prev = &event_array[event_loop_number-2];
 		previous_y = event_prev_prev->pos[1];
-		previous_x = event_prev_prev->pos[0];
 	}
 
 
@@ -337,10 +331,10 @@ void update_position() {
 	}
 
 
-	switch (event_read->type) {
+	switch (event_current->type) {
 		case TEXT_INPUT:
 		case SCROLLBAR:
-			event_read->width = SECTION_WIDTH / subsection_row_count;
+			event_current->width = SECTION_WIDTH / subsection_row_count;
 			break;
 		case CHECKBOX:
 			event_loop_number_no_window = subsection_row_count;
@@ -348,18 +342,35 @@ void update_position() {
 		default:
 			break;
 	}
+	
 
+	/*
+	int row_num = 1;
+	int row_amount = 1;
+	int subsection_amount = 1;
 
-	static int prev_subsection_row_count = 0;
-	bool is_subsection_maxed = (event_loop_number_no_window % subsection_row_count) == 0;
+	int row_width = subsection_width / row_amount;
+	*/
+	int subsection_width = 200;
 
-	if (prev_subsection_row_count != subsection_row_count || is_subsection_maxed) {
-		prev_subsection_row_count = subsection_row_count;
+#define MAX_SUBSECTIONS 256
+	if (subsection_num > MAX_SUBSECTIONS) {
+		return;
+	}
+
+	static int subsection_y_array[MAX_SUBSECTIONS];
+	if (event_loop_number == 1) {
+		memset(subsection_y_array, 0, MAX_SUBSECTIONS * sizeof(int));	
+	}
+
+	static int previous_subsection_num = 0;
+	event_current->pos[0] = subsection_num * subsection_width;
+	if (previous_subsection_num == subsection_num) { 
 		event_current->pos[1] = previous_y + y_spacing_copy;
-		event_loop_number_no_window = 0;
+		subsection_y_array[subsection_num] = event_current->pos[1] + y_spacing_copy;
 	} else {
-		event_current->pos[0] = previous_x + event_read_prev->width + x_spacing_copy;
-		event_current->pos[1] = previous_y;
+		event_current->pos[1] = subsection_y_array[subsection_num];
+		previous_subsection_num = subsection_num;
 	}
 }
 
