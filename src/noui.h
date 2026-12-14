@@ -274,8 +274,8 @@ Event event_add_text(Event event, char *displayed_text) {
 	}
 
 	Event new_event = {0};
-	event_translate();
 	update_position();
+	event_translate();
 	new_event = event_logic(event);
 	if (event.type != WINDOW) {
 		event_loop_number_no_window++;
@@ -302,13 +302,13 @@ void update_position() {
 	Event *event_current = &event_array[event_loop_number];
 	Event dummy = {0};
 	Event *event_read_prev = &dummy;
-	Event *event_read = &event_array_translated[event_loop_number];
+	Event *event_read = &event_array[event_loop_number];
 	Event *event_prev = &dummy;
 
 
 	if (event_loop_number > 0) {
 		event_prev = &event_array[event_loop_number - 1];
-		event_read_prev = &event_array_translated[event_loop_number - 1];
+		event_read_prev = &event_array[event_loop_number - 1];
 	}
 
 	if (event_current->type == WINDOW) {
@@ -341,6 +341,9 @@ void update_position() {
 		case TEXT_INPUT:
 		case SCROLLBAR:
 			event_read->width = SECTION_WIDTH / subsection_row_count;
+			break;
+		case CHECKBOX:
+			event_loop_number_no_window = subsection_row_count;
 			break;
 		default:
 			break;
@@ -535,7 +538,6 @@ void event_translate() {
 		event_array_translated[i].pos[0] += translate_x;
 		event_array_translated[i].pos[1] += translate_y;
 	}
-
 }
 
 void event_render() {
