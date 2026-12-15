@@ -103,23 +103,45 @@ int main() {
 			event_array[win_index].pos[1] = mPos.y;
 		}
 
+		column_amount = 2;
+		column_num = 0;
 		subsection_num = 0;
 		event_add(checkbox);
 		event_add(checkbox);
 
-		subsection_num = 1;
-		event_add(checkbox);
-		event_add(checkbox);
+		column_num = 1;
 		event_add(checkbox);
 
-		subsection_num = 0;
-		event_add(checkbox);
+		column_num = 0;
 		event_add(checkbox);
 
-		subsection_num = 1;
+		column_num = 1;
+		event_add(checkbox);
+
+		column_num = 0;
+		event_add(scrollbar);
 		event_add(scrollbar);
 
-		subsection_num = 1;
+
+
+
+		// memset all other column heights from column num
+		// to last column nums height
+		// keep track of highest y ?
+		// change of column amount will cause every column height
+		// to be set to highest one
+
+
+
+		// event contains a struct which holds every function pointer
+		// e.g.
+		// draw_rectangle(Event *)
+		// on_hover(Event *)
+		// on_click(Event *)
+		// on_release(Event *)
+		// 
+
+
 
 
 		// drawing

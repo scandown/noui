@@ -88,13 +88,14 @@ Config Global_config = {0,
 
 #define SECTION_WIDTH 200
 int current_section = 0;
-int subsection_row_count = 1;
+int subsection_column_count = 1;
 int subsection_num = 0;
+int column_num = 0;
+int column_amount = 2;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
 int event_loop_number = 0;
-int event_loop_number_no_window = 0;
 
 void NOUI_init();
 Event event_add_text(Event event, char *displayed_text);
@@ -278,9 +279,6 @@ Event event_add_text(Event event, char *displayed_text) {
 	update_position();
 	event_translate();
 	new_event = event_logic(event);
-	if (event.type != WINDOW) {
-		event_loop_number_no_window++;
-	}
 	event_loop_number++;
 
 
@@ -330,48 +328,38 @@ void update_position() {
 		previous_y = 0;	
 	}
 
-
-	switch (event_current->type) {
-		case TEXT_INPUT:
-		case SCROLLBAR:
-			event_current->width = SECTION_WIDTH / subsection_row_count;
-			break;
-		case CHECKBOX:
-			event_loop_number_no_window = subsection_row_count;
-			break;
-		default:
-			break;
-	}
-	
-
-	/*
-	int row_num = 1;
-	int row_amount = 1;
-	int subsection_amount = 1;
-
-	int row_width = subsection_width / row_amount;
-	*/
-	int subsection_width = 200;
-
 #define MAX_SUBSECTIONS 256
 	if (subsection_num > MAX_SUBSECTIONS) {
 		return;
 	}
 
-	static int subsection_y_array[MAX_SUBSECTIONS];
+	switch (event_current->type) {
+		case TEXT_INPUT:
+		case SCROLLBAR:
+			event_current->width = (SECTION_WIDTH / subsection_column_count) / column_amount;
+			break;
+		default:
+			break;
+	}
+
+#define MAX_COLUMNS 16
+	static int subsection_y_array[MAX_SUBSECTIONS][MAX_COLUMNS];
 	if (event_loop_number == 1) {
-		memset(subsection_y_array, 0, MAX_SUBSECTIONS * sizeof(int));	
+		memset(subsection_y_array, 0, MAX_SUBSECTIONS * MAX_COLUMNS * sizeof(int));	
 	}
 
 	static int previous_subsection_num = 0;
-	event_current->pos[0] = subsection_num * subsection_width;
-	if (previous_subsection_num == subsection_num) { 
+	static int previous_column_num = 0;
+	event_current->pos[0] = ((SECTION_WIDTH / column_amount) * column_num) + (subsection_num * SECTION_WIDTH);
+	if (previous_subsection_num == subsection_num &&
+	    previous_column_num == column_num) { 
 		event_current->pos[1] = previous_y + y_spacing_copy;
-		subsection_y_array[subsection_num] = event_current->pos[1] + y_spacing_copy;
 	} else {
-		event_current->pos[1] = subsection_y_array[subsection_num];
+		event_current->pos[1] = subsection_y_array[subsection_num][column_num];
 		previous_subsection_num = subsection_num;
+		previous_column_num = column_num;
 	}
+	subsection_y_array[subsection_num][column_num] = event_current->pos[1] + y_spacing_copy;
 }
 
 Event event_logic() {
@@ -468,7 +456,6 @@ Event event_logic() {
 
 void event_end() {
 	event_loop_number = 0;
-	event_loop_number_no_window = 0;
 }
 
 
