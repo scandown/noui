@@ -12,24 +12,6 @@ int main() {
 
 	NOUI_init();
 
-
-#if(0)
-	String_Dynamic s = {0};
-
-	DA_APPEND_STR(&s, "hi", strlen("hi"));
-	int insert_iterations = 10;
-	for (int i = 0; i < insert_iterations; ++i) {
-		char str[2] = {0};
-		str[0] = '0' + i;
-		DA_INSERT_STR(&s, str, strlen(str), 1);
-	}
-
-	printf("%s\n", s.items);
-	free(s.items);
-	return 0;
-#endif
-
-
 	Color bg_colour = BLACK;
 	while (!WindowShouldClose()) {
 		event_start(GetFrameTime());
@@ -102,25 +84,18 @@ int main() {
 			event_array[win_index].pos[0] = mPos.x;
 			event_array[win_index].pos[1] = mPos.y;
 		}
-
 		column_amount = 2;
 		column_num = 0;
 		subsection_num = 0;
-		event_add(checkbox);
-		event_add(checkbox);
-
+		event_add(scrollbar);
 		column_num = 1;
-		event_add(checkbox);
+		event_add(scrollbar);
 
 		column_num = 0;
+		subsection_num = 1;
 		event_add(checkbox);
 
-		column_num = 1;
-		event_add(checkbox);
 
-		column_num = 0;
-		event_add(scrollbar);
-		event_add(scrollbar);
 
 
 
@@ -140,6 +115,17 @@ int main() {
 		// on_click(Event *)
 		// on_release(Event *)
 		// 
+		// maybe add void *data and
+		// format to event struct
+		// so that function callbacks can have custom
+		// data
+
+
+		// for subsections
+		// let width be changed so that
+		// you can have two subsections
+		// then below it one subsection that is 
+		// the same size as the two above it
 
 
 

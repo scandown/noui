@@ -336,7 +336,7 @@ void update_position() {
 	switch (event_current->type) {
 		case TEXT_INPUT:
 		case SCROLLBAR:
-			event_current->width = (SECTION_WIDTH / subsection_column_count) / column_amount;
+			event_current->width = (SECTION_WIDTH / (float)subsection_column_count) / (float)column_amount;
 			break;
 		default:
 			break;
@@ -350,7 +350,7 @@ void update_position() {
 
 	static int previous_subsection_num = 0;
 	static int previous_column_num = 0;
-	event_current->pos[0] = ((SECTION_WIDTH / column_amount) * column_num) + (subsection_num * SECTION_WIDTH);
+	event_current->pos[0] = (subsection_num * SECTION_WIDTH) + (SECTION_WIDTH * ((float)column_num / (float)column_amount));
 	if (previous_subsection_num == subsection_num &&
 	    previous_column_num == column_num) { 
 		event_current->pos[1] = previous_y + y_spacing_copy;
