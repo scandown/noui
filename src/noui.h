@@ -86,7 +86,7 @@ Config Global_config = {0,
 
 
 
-#define SECTION_WIDTH 200
+int SECTION_WIDTH = 200;
 int current_section = 0;
 int subsection_column_count = 1;
 int subsection_num = 0;
@@ -302,30 +302,9 @@ void update_position() {
 	Event dummy = {0};
 	Event *event_prev = &dummy;
 
-
-	if (event_loop_number > 0) {
-		event_prev = &event_array[event_loop_number - 1];
-	}
-
+	int y_spacing_copy = Global_config.y_spacing;
 	if (event_current->type == WINDOW) {
 		return;
-	}
-	int y_spacing_copy = Global_config.y_spacing;
-
-	int previous_y = event_prev->pos[1];
-	if (event_prev->type == WINDOW) {
-		y_spacing_copy = 0;
-		previous_y = 0;
-	}
-	if (event_prev->type == TAB_CLOSE ||
-	    event_prev->type == TAB ) {
-		Event *event_prev_prev = &event_array[event_loop_number-2];
-		previous_y = event_prev_prev->pos[1];
-	}
-
-
-	if (event_current->current_section != event_prev->current_section) {
-		previous_y = 0;	
 	}
 
 #define MAX_SUBSECTIONS 256
@@ -348,16 +327,11 @@ void update_position() {
 		memset(subsection_y_array, 0, MAX_SUBSECTIONS * MAX_COLUMNS * sizeof(int));	
 	}
 
-	static int previous_subsection_num = 0;
-	static int previous_column_num = 0;
 	event_current->pos[0] = (subsection_num * SECTION_WIDTH) + (SECTION_WIDTH * ((float)column_num / (float)column_amount));
-	if (previous_subsection_num == subsection_num &&
-	    previous_column_num == column_num) { 
-		event_current->pos[1] = previous_y + y_spacing_copy;
+	if (subsection_y_array[subsection_num][column_num] == 0) {
+		event_current->pos[1] = 0;
 	} else {
 		event_current->pos[1] = subsection_y_array[subsection_num][column_num];
-		previous_subsection_num = subsection_num;
-		previous_column_num = column_num;
 	}
 	subsection_y_array[subsection_num][column_num] = event_current->pos[1] + y_spacing_copy;
 }

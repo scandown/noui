@@ -84,16 +84,23 @@ int main() {
 			event_array[win_index].pos[0] = mPos.x;
 			event_array[win_index].pos[1] = mPos.y;
 		}
+		SECTION_WIDTH = 200;
 		column_amount = 2;
 		column_num = 0;
 		subsection_num = 0;
 		event_add(scrollbar);
 		column_num = 1;
 		event_add(scrollbar);
-
 		column_num = 0;
-		subsection_num = 1;
+		column_amount = 1;
 		event_add(checkbox);
+		event_add(scrollbar);
+		/*
+		column_num = 1;
+		column_amount = 2;
+		event_add(scrollbar);
+		*/
+
 
 
 
