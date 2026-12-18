@@ -314,6 +314,7 @@ void update_position() {
 
 	switch (event_current->type) {
 		case TEXT_INPUT:
+		case BUTTON:
 		case SCROLLBAR:
 			event_current->width = (SECTION_WIDTH / (float)subsection_column_count) / (float)column_amount;
 			break;

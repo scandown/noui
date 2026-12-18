@@ -85,6 +85,8 @@ int main() {
 			event_array[win_index].pos[1] = mPos.y;
 		}
 		SECTION_WIDTH = 200;
+		column_num = 0;
+		column_amount = 1;
 		if (event_add_text(button, "Window Info").clicked) {
 			event_add(tab);
 			event_add_text(checkbox, "Text");
