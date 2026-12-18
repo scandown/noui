@@ -299,11 +299,11 @@ void event_free(int index) {
 
 void update_position() {
 	Event *event_current = &event_array[event_loop_number];
-	Event dummy = {0};
-	Event *event_prev = &dummy;
 
 	int y_spacing_copy = Global_config.y_spacing;
-	if (event_current->type == WINDOW) {
+	if (event_current->type == WINDOW
+	    || event_current->type == TAB
+	    || event_current->type == TAB_CLOSE) {
 		return;
 	}
 
