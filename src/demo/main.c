@@ -40,8 +40,8 @@ int main() {
 
 		Event window = {.type = WINDOW,
 				.pos = {0, 0},
-				.width = 300,
-				.height = 300
+				.width = 800,
+				.height = 800
 		};
 
 		Event text_box = {.type = TEXT_INPUT,
@@ -84,16 +84,51 @@ int main() {
 			event_array[win_index].pos[0] = mPos.x;
 			event_array[win_index].pos[1] = mPos.y;
 		}
-		SECTION_WIDTH = 200;
+		SECTION_WIDTH = 400;
 		column_num = 0;
 		column_amount = 1;
 		if (event_add_text(button, "Window Info").clicked) {
 			event_add(tab);
-			event_add_text(checkbox, "Text");
+			event_add_text(checkbox, "Position");
+			event_add_text(checkbox, "Size");
+			event_add(tab_close);
+		}
+		if (event_add_text(button, "Test Buttons").clicked) {
+			column_amount = 3;
+			event_add(tab);
+			column_num = 1;
+			event_add_text(button, "Button 1");
+			event_add_text(button, "Button 3");
+			column_num = 2;
+			event_add_text(button, "Button 2");
+			event_add_text(button, "Button 4");
+			event_add(tab_close);
+			column_num = 0;
+			event_add_text(button, "Text: Test Buttons 1");
+			event_add_text(button, "Text: Test Buttons 2");
+			column_amount = 1;
+		}
+
+		if (event_add_text(button, "Tree and Text").clicked) {
+			event_add(tab);
+			column_amount = 2;
+
 			event_add(tab_close);
 		}
 
 
+		// Subsections actually should split section size into
+		// subsection_amount sections
+
+		// --------------------------
+		// |	Full TAB (Size 200) |
+		// --------------------------
+		// |    Sub 1    |   Sub 2  |
+		// | C1   | C2   |C1 |C2 |C3|
+		// |      |      |   |   |  |
+		// |      |      |   |   |  |
+		// |      |      |   |   |  |
+		// --------------------------
 
 
 
