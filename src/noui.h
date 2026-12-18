@@ -321,10 +321,25 @@ void update_position() {
 			break;
 	}
 
+
 #define MAX_COLUMNS 16
 	static int subsection_y_array[MAX_SUBSECTIONS][MAX_COLUMNS];
 	if (event_loop_number == 1) {
 		memset(subsection_y_array, 0, MAX_SUBSECTIONS * MAX_COLUMNS * sizeof(int));	
+	}
+
+	static int previous_column_amount = 0;
+	if (previous_column_amount != column_amount) {
+		previous_column_amount = column_amount;
+		int largest_y = 0;
+		for (int i = 0; i < column_amount; ++i) {
+			if (subsection_y_array[subsection_num][i] > largest_y) {
+				largest_y = subsection_y_array[subsection_num][i];
+			}
+		}
+		for (int i = 0; i < column_amount; ++i) {
+			subsection_y_array[subsection_num][i] = largest_y;
+		}
 	}
 
 	event_current->pos[0] = (subsection_num * SECTION_WIDTH) + (SECTION_WIDTH * ((float)column_num / (float)column_amount));
