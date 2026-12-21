@@ -70,6 +70,8 @@ int main() {
 				  .height = 30
 		};
 
+		Event border = {.type = BORDER};
+
 		(void)tab;
 		(void)tab_close;
 		(void)button;
@@ -91,22 +93,38 @@ int main() {
 			event_array[win_index].pos[1] = mPos.y;
 		}
 
-		current_row = 0;
 		subsection_columns = 1;
 		section_number = 0;
-		SECTION_WIDTH = 400;
+		current_row = 0;
+		SECTION_WIDTH = SECTION_TOTAL_WIDTH;
+		event_add(border);
 		event_add(scrollbar);
 
-		SECTION_WIDTH = 200;
+		SECTION_WIDTH = SECTION_TOTAL_WIDTH / 2;
 		subsection_columns = 2;
-		current_row = 0;
 		section_number = 1;
+		current_row = 0;
+		event_add(scrollbar);
+		event_add(scrollbar);
 		event_add(scrollbar);
 		current_row = 1;
 		event_add(scrollbar);
+
+		SECTION_WIDTH = SECTION_TOTAL_WIDTH;
 		subsection_columns = 1;
+		section_number = 0;
 		current_row = 0;
+		event_add(border);
 		event_add(scrollbar);
+
+		subsection_columns = 2;
+		SECTION_WIDTH = SECTION_TOTAL_WIDTH / 2;
+		event_add(scrollbar);
+
+
+
+		// check event height hasn't exceeded max height
+		// before increasing SECTION_WIDTH
 
 
 

@@ -16,7 +16,8 @@ typedef enum {
 	TEXT_INPUT,
 	TEXT,
 	TAB,
-	TAB_CLOSE
+	TAB_CLOSE,
+	BORDER
 } Event_Type;
 
 typedef enum {
@@ -85,6 +86,7 @@ Config Global_config = {0,
 
 
 
+int SECTION_TOTAL_WIDTH = 400;
 int SECTION_WIDTH = 200;
 int subsection_columns = 2;
 int section_number = 0;
@@ -317,11 +319,38 @@ void update_position() {
 			break;
 	}
 
-	int prev_y = event_prev->pos[1];
-
+	static bool border_mode = false;
+	if (event_current->type == BORDER) {
+		border_mode = true;
+		return;
+	}
 
 	event_current->pos[0] = (SECTION_WIDTH * section_number) + (current_row * SECTION_WIDTH / subsection_columns);
-	event_current->pos[1] = prev_y + y_spacing_copy;
+
+
+	event_current->pos[1] = event_prev->pos[1] + y_spacing_copy;
+	static int base_height = 0;
+	static int max_height = 0;
+	if (event_loop_number <= 2) {
+		max_height = 0;
+		base_height = 0;
+	}
+	static int previous_row = 0;
+	if (previous_row != current_row) {
+		previous_row = current_row;
+		event_current->pos[1] = base_height + y_spacing_copy;
+	}
+
+	if (border_mode) {
+		event_current->pos[1] = max_height + y_spacing_copy;	
+		base_height = event_current->pos[1];
+		border_mode = false;
+	}
+
+	if (event_current->pos[1] > max_height) {
+		max_height = event_current->pos[1];
+	}
+
 }
 
 Event event_logic() {
