@@ -14,6 +14,8 @@ typedef enum {
 	RADIOBOX,
 	SCROLLBAR,
 	TEXT_INPUT,
+	SECTION_START,
+	SECTION_END,
 	TEXT,
 	TAB,
 	TAB_CLOSE,
@@ -63,7 +65,6 @@ typedef struct {
 	int max_height;
 	int gizmo_width;
 	int gizmo_height;
-	int current_section;
 	bool clicked;
 
 	char *displayed_text;
@@ -87,11 +88,9 @@ Config Global_config = {0,
 
 
 int SECTION_WIDTH = 200;
-int current_section = 0;
-int subsection_column_count = 1;
-int subsection_num = 0;
-int column_num = 0;
-int column_amount = 2;
+int current_section_rows = 1;
+int subsection_columns = 2;
+int current_row = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
 Event event_array_translated[MAX_EVENTS] = {0};
@@ -227,11 +226,6 @@ Event event_add_text(Event event, char *displayed_text) {
 	event.displayed_text = displayed_text;
 	Event *current_event = &event_array[event_loop_number];
 	Event *prev_event = &event_array[event_loop_number - 1];
-
-	event.current_section = current_section;
-	if (event.type != WINDOW) {
-		event.pos[0] += event.current_section * SECTION_WIDTH;
-	}
 	
 	static bool insert_mode = false;
 	static bool delete_mode = false;
@@ -299,6 +293,11 @@ void event_free(int index) {
 
 void update_position() {
 	Event *event_current = &event_array[event_loop_number];
+	Event dummy = {.type = DUMMY};
+	Event *event_prev = &dummy;
+	if (event_loop_number > 1) {
+		event_prev = &event_array[event_loop_number-1];
+	}
 
 	int y_spacing_copy = Global_config.y_spacing;
 	if (event_current->type == WINDOW
@@ -307,49 +306,38 @@ void update_position() {
 		return;
 	}
 
-#define MAX_SUBSECTIONS 256
-	if (subsection_num > MAX_SUBSECTIONS) {
+
+
+
+	static bool is_section = false;
+	static int prev_row = 0;
+	static int section_row = 0;
+	if (event_current->type == SECTION_START) {
+		is_section = true;
+		section_row++;
 		return;
 	}
-
+	if (event_current->type == SECTION_END) {
+		is_section = false;
+		section_row--;
+		return;
+	}
+	int NEW_SECTION_WIDTH = 0;
+	prev_row = current_row;
+	NEW_SECTION_WIDTH = SECTION_WIDTH / subsection_columns;
+	event_current->pos[0] = section_row * SECTION_WIDTH + current_row * NEW_SECTION_WIDTH;
 	switch (event_current->type) {
 		case TEXT_INPUT:
 		case BUTTON:
 		case SCROLLBAR:
-			event_current->width = (SECTION_WIDTH / (float)subsection_column_count) / (float)column_amount;
+			event_current->width = NEW_SECTION_WIDTH;
 			break;
 		default:
 			break;
 	}
 
-
-#define MAX_COLUMNS 16
-	static int subsection_y_array[MAX_SUBSECTIONS][MAX_COLUMNS];
-	if (event_loop_number == 1) {
-		memset(subsection_y_array, 0, MAX_SUBSECTIONS * MAX_COLUMNS * sizeof(int));	
-	}
-
-	static int previous_column_amount = 0;
-	if (previous_column_amount != column_amount) {
-		previous_column_amount = column_amount;
-		int largest_y = 0;
-		for (int i = 0; i < column_amount; ++i) {
-			if (subsection_y_array[subsection_num][i] > largest_y) {
-				largest_y = subsection_y_array[subsection_num][i];
-			}
-		}
-		for (int i = 0; i < column_amount; ++i) {
-			subsection_y_array[subsection_num][i] = largest_y;
-		}
-	}
-
-	event_current->pos[0] = (subsection_num * SECTION_WIDTH) + (SECTION_WIDTH * ((float)column_num / (float)column_amount));
-	if (subsection_y_array[subsection_num][column_num] == 0) {
-		event_current->pos[1] = 0;
-	} else {
-		event_current->pos[1] = subsection_y_array[subsection_num][column_num];
-	}
-	subsection_y_array[subsection_num][column_num] = event_current->pos[1] + y_spacing_copy;
+	int prev_y = event_prev->pos[1];
+	event_current->pos[1] = prev_y + y_spacing_copy;
 }
 
 Event event_logic() {

@@ -75,7 +75,6 @@ int main() {
 
 		DrawRectangle(player_x, 0, 100, 100, RED);
 
-		current_section = 0;
 		int win_index = event_add(window).event_index;
 
 		Vector2 mPos = GetMousePosition();
@@ -85,83 +84,24 @@ int main() {
 			event_array[win_index].pos[1] = mPos.y;
 		}
 		SECTION_WIDTH = 400;
-		column_num = 0;
-		column_amount = 1;
-		if (event_add_text(button, "Window Info").clicked) {
-			event_add(tab);
-			event_add_text(checkbox, "Position");
-			event_add_text(checkbox, "Size");
-			event_add(tab_close);
-		}
-		if (event_add_text(button, "Test Buttons").clicked) {
-			column_amount = 3;
-			event_add(tab);
-			column_num = 1;
-			event_add_text(button, "Button 1");
-			event_add_text(button, "Button 3");
-			column_num = 2;
-			event_add_text(button, "Button 2");
-			event_add_text(button, "Button 4");
-			event_add(tab_close);
-			column_num = 0;
-			event_add_text(button, "Text: Test Buttons 1");
-			event_add_text(button, "Text: Test Buttons 2");
-			column_amount = 1;
-		}
 
-		if (event_add_text(button, "Tree and Text").clicked) {
-			event_add(tab);
-			column_amount = 2;
+		Event section_start = {.type = SECTION_START};
+		Event section_end = {.type = SECTION_END};
 
-			event_add(tab_close);
-		}
-
-
-		// Subsections actually should split section size into
-		// subsection_amount sections
-
-		// --------------------------
-		// |	Full TAB (Size 200) |
-		// --------------------------
-		// |    Sub 1    |   Sub 2  |
-		// | C1   | C2   |C1 |C2 |C3|
-		// |      |      |   |   |  |
-		// |      |      |   |   |  |
-		// |      |      |   |   |  |
-		// --------------------------
-
-
-
-
-
-
-		// memset all other column heights from column num
-		// to last column nums height
-		// keep track of highest y ?
-		// change of column amount will cause every column height
-		// to be set to highest one
-
-
-
-		// event contains a struct which holds every function pointer
-		// e.g.
-		// draw_rectangle(Event *)
-		// on_hover(Event *)
-		// on_click(Event *)
-		// on_release(Event *)
-		// 
-		// maybe add void *data and
-		// format to event struct
-		// so that function callbacks can have custom
-		// data
-
-
-		// for subsections
-		// let width be changed so that
-		// you can have two subsections
-		// then below it one subsection that is 
-		// the same size as the two above it
-
+		current_row = 0;
+		subsection_columns = 1;
+		event_add(checkbox);
+		event_add(scrollbar);
+		current_row = 1;
+		subsection_columns = 3;
+		event_add(section_start);
+		current_row = 0;
+		event_add(scrollbar);
+		current_row = 1;
+		event_add(checkbox);
+		current_row = 2;
+		event_add(scrollbar);
+		event_add(section_end);
 
 
 
