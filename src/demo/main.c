@@ -44,16 +44,12 @@ int main() {
 				.height = 800
 		};
 
+
 		Event text_box = {.type = TEXT_INPUT,
 				.width = 180,
 				.height = 30
 		};
-		Event end = {.type = END};
 
-		Event checkbox = {.type = CHECKBOX,
-				  .width = 30,
-				  .height = 30
-		};
 		Event button = {.type = BUTTON,
 				  .width = 60,
 				  .height = 30
@@ -61,6 +57,7 @@ int main() {
 		};
 		Event tab = {.type = TAB};
 		Event tab_close = {.type = TAB_CLOSE};
+		Event end = {.type = DUMMY};
 
 		Event scrollbar = {.type = SCROLLBAR,
 				   .width = 80,
@@ -68,6 +65,16 @@ int main() {
 				   .gizmo_width = 30,//scrollbar.width,
 				   .gizmo_height = scrollbar.height
 		};
+		Event checkbox = {.type = CHECKBOX,
+				  .width = 30,
+				  .height = 30
+		};
+
+		(void)tab;
+		(void)tab_close;
+		(void)button;
+		(void)checkbox;
+		(void)text_box;
 
 		static float val = 0;
 
@@ -83,25 +90,24 @@ int main() {
 			event_array[win_index].pos[0] = mPos.x;
 			event_array[win_index].pos[1] = mPos.y;
 		}
-		SECTION_WIDTH = 400;
-
-		Event section_start = {.type = SECTION_START};
-		Event section_end = {.type = SECTION_END};
 
 		current_row = 0;
 		subsection_columns = 1;
-		event_add(checkbox);
+		section_number = 0;
+		SECTION_WIDTH = 400;
+		event_add(scrollbar);
+
+		SECTION_WIDTH = 200;
+		subsection_columns = 2;
+		current_row = 0;
+		section_number = 1;
 		event_add(scrollbar);
 		current_row = 1;
-		subsection_columns = 3;
-		event_add(section_start);
+		event_add(scrollbar);
+		subsection_columns = 1;
 		current_row = 0;
 		event_add(scrollbar);
-		current_row = 1;
-		event_add(checkbox);
-		current_row = 2;
-		event_add(scrollbar);
-		event_add(section_end);
+
 
 
 

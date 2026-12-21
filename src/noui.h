@@ -14,12 +14,9 @@ typedef enum {
 	RADIOBOX,
 	SCROLLBAR,
 	TEXT_INPUT,
-	SECTION_START,
-	SECTION_END,
 	TEXT,
 	TAB,
-	TAB_CLOSE,
-	END
+	TAB_CLOSE
 } Event_Type;
 
 typedef enum {
@@ -87,9 +84,10 @@ Config Global_config = {0,
 
 
 
+
 int SECTION_WIDTH = 200;
-int current_section_rows = 1;
 int subsection_columns = 2;
+int section_number = 0;
 int current_row = 0;
 #define MAX_EVENTS 256
 Event event_array[MAX_EVENTS] = {0};
@@ -309,34 +307,20 @@ void update_position() {
 
 
 
-	static bool is_section = false;
-	static int prev_row = 0;
-	static int section_row = 0;
-	if (event_current->type == SECTION_START) {
-		is_section = true;
-		section_row++;
-		return;
-	}
-	if (event_current->type == SECTION_END) {
-		is_section = false;
-		section_row--;
-		return;
-	}
-	int NEW_SECTION_WIDTH = 0;
-	prev_row = current_row;
-	NEW_SECTION_WIDTH = SECTION_WIDTH / subsection_columns;
-	event_current->pos[0] = section_row * SECTION_WIDTH + current_row * NEW_SECTION_WIDTH;
 	switch (event_current->type) {
 		case TEXT_INPUT:
 		case BUTTON:
 		case SCROLLBAR:
-			event_current->width = NEW_SECTION_WIDTH;
+			event_current->width = SECTION_WIDTH / subsection_columns;
 			break;
 		default:
 			break;
 	}
 
 	int prev_y = event_prev->pos[1];
+
+
+	event_current->pos[0] = (SECTION_WIDTH * section_number) + (current_row * SECTION_WIDTH / subsection_columns);
 	event_current->pos[1] = prev_y + y_spacing_copy;
 }
 
