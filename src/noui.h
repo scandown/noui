@@ -17,7 +17,8 @@ typedef enum {
 	TEXT,
 	TAB,
 	TAB_CLOSE,
-	BORDER
+	BORDER,
+	BORDER_COPY
 } Event_Type;
 
 typedef enum {
@@ -322,9 +323,11 @@ void update_position() {
 			break;
 	}
 
-	static bool border_mode = false;
 	if (event_current->type == BORDER) {
-		border_mode = true;
+		return;
+	}
+	if (event_current->type == DUMMY) {
+		event_current->pos[1] = event_prev->pos[1];	
 		return;
 	}
 
@@ -332,28 +335,6 @@ void update_position() {
 
 
 	event_current->pos[1] = event_prev->pos[1] + y_spacing_copy;
-	static int base_height = 0;
-	static int max_height = 0;
-	if (event_loop_number <= 2) {
-		max_height = 0;
-		base_height = 0;
-	}
-	static int previous_row = 0;
-	if (previous_row != current_row) {
-		previous_row = current_row;
-		event_current->pos[1] = base_height + y_spacing_copy;
-	}
-
-	if (border_mode) {
-		event_current->pos[1] = max_height + y_spacing_copy;	
-		base_height = max_height;
-		border_mode = false;
-	}
-
-	if (event_current->pos[1] > max_height) {
-		max_height = event_current->pos[1];
-	}
-
 }
 
 Event event_logic() {

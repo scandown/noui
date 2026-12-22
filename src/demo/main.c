@@ -49,6 +49,7 @@ int main() {
 				.width = 180,
 				.height = 30
 		};
+		Event dummy = {.type = DUMMY};
 
 		Event button = {.type = BUTTON,
 				  .width = 60,
@@ -71,6 +72,7 @@ int main() {
 		};
 
 		Event border = {.type = BORDER};
+		Event border_copy = {.type = BORDER_COPY};
 
 		(void)tab;
 		(void)tab_close;
@@ -97,7 +99,6 @@ int main() {
 		section_number = 0;
 		current_row = 0;
 		SECTION_WIDTH = SECTION_TOTAL_WIDTH;
-		event_add(border);
 
 		if (event_add_text(button, "Window Info").clicked) {
 			event_add(tab);
@@ -106,25 +107,94 @@ int main() {
 			event_add_text(button, "Position:");
 			event_add_text(button, "Size:");
 			event_add(tab_close);
+			subsection_columns = 1;
 		}
-		subsection_columns = 1;
+
 		if (event_add_text(button, "Test Buttons").clicked) {
-			event_add(border);
+			int pos_reset = event_add(dummy).pos[1];
+			border.pos[1] = pos_reset;
 			event_add(tab);
 			subsection_columns = 3;
 			current_row = 0;
+			event_add(border);
 			event_add_text(button, "Test Buttons 1:");
 			event_add_text(button, "Test Buttons 2:");
 
 			current_row = 1;
+			event_add(border);
 			event_add_text(button, "Button 1");
 			event_add_text(button, "Button 3");
 
 			current_row = 2;
+			event_add(border);
 			event_add_text(button, "Button 2");
-			event_add_text(button, "Button 4");
+			event_add_text(button, "Popup");
+
+			current_row = 0;
+			event_add(tab_close);
+			subsection_columns = 1;
+		}
+
+		if (event_add_text(button, "Tree and Text").clicked) {
+			int pos_reset = event_add(dummy).pos[1];
+			SECTION_WIDTH = SECTION_TOTAL_WIDTH / 2;
+			section_number = 0;
+			current_row = 0;
+			subsection_columns = 1;
+			event_add(tab);
+
+			if (event_add_text(button, "Test 1").clicked) {
+				event_add(tab);
+					if (event_add_text(button, "Test 1a").clicked) {
+						event_add(tab);
+						event_add_text(button, "Hello");
+						event_add_text(button, "World");
+						event_add(tab_close);
+					}
+					if (event_add_text(button, "Test 1b").clicked) {
+						event_add(tab);
+						event_add_text(button, "Button 1");
+						event_add_text(button, "Button 2");
+						event_add(tab_close);
+					}
+				event_add(tab_close);
+			}
+
+			if (event_add_text(button, "Test 2").clicked) {
+				border.pos[1] = event_add(dummy).pos[1];
+				event_add(tab);
+				
+				subsection_columns = 2;
+				current_row = 0;
+				event_add_text(button, "Button 3");
+				event_add_text(button, "Button 5");
+				event_add(border);
+				current_row = 1;
+				event_add_text(button, "Button 4");
+				event_add_text(button, "Button 6");
+
+				subsection_columns = 1;
+				current_row = 0;
+				event_add(tab_close);
+			}
+
+			if (event_add_text(button, "Test 3").clicked) {
+				event_add(tab);
+
+				event_add_text(checkbox, "Checkbox 1");
+				event_add_text(checkbox, "Checkbox 2");
+				event_add_text(checkbox, "Checkbox 3");
+
+				event_add(tab_close);
+			}
+			
+			border.pos[1] = pos_reset;
+			event_add(border);
+			section_number = 1;
+			event_add_text(button, "Lorum ipsum...");
 
 			event_add(tab_close);
+
 		}
 
 
