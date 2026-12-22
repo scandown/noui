@@ -98,28 +98,34 @@ int main() {
 		current_row = 0;
 		SECTION_WIDTH = SECTION_TOTAL_WIDTH;
 		event_add(border);
-		event_add(scrollbar);
 
-		SECTION_WIDTH = SECTION_TOTAL_WIDTH / 2;
-		subsection_columns = 2;
-		section_number = 1;
-		current_row = 0;
-		event_add(scrollbar);
-		event_add(scrollbar);
-		event_add(scrollbar);
-		current_row = 1;
-		event_add(scrollbar);
-
-		SECTION_WIDTH = SECTION_TOTAL_WIDTH;
+		if (event_add_text(button, "Window Info").clicked) {
+			event_add(tab);
+			subsection_columns = 2;
+			current_row = 0;
+			event_add_text(button, "Position:");
+			event_add_text(button, "Size:");
+			event_add(tab_close);
+		}
 		subsection_columns = 1;
-		section_number = 0;
-		current_row = 0;
-		event_add(border);
-		event_add(scrollbar);
+		if (event_add_text(button, "Test Buttons").clicked) {
+			event_add(border);
+			event_add(tab);
+			subsection_columns = 3;
+			current_row = 0;
+			event_add_text(button, "Test Buttons 1:");
+			event_add_text(button, "Test Buttons 2:");
 
-		subsection_columns = 2;
-		SECTION_WIDTH = SECTION_TOTAL_WIDTH / 2;
-		event_add(scrollbar);
+			current_row = 1;
+			event_add_text(button, "Button 1");
+			event_add_text(button, "Button 3");
+
+			current_row = 2;
+			event_add_text(button, "Button 2");
+			event_add_text(button, "Button 4");
+
+			event_add(tab_close);
+		}
 
 
 

@@ -300,9 +300,12 @@ void update_position() {
 	}
 
 	int y_spacing_copy = Global_config.y_spacing;
-	if (event_current->type == WINDOW
-	    || event_current->type == TAB
-	    || event_current->type == TAB_CLOSE) {
+	if (event_current->type == WINDOW) {
+		return;
+	}
+	if (event_current->type == TAB || event_current->type == TAB_CLOSE) {
+		event_current->pos[1] = event_prev->pos[1];
+		event_current->pos[0] = event_prev->pos[0];
 		return;
 	}
 
@@ -343,7 +346,7 @@ void update_position() {
 
 	if (border_mode) {
 		event_current->pos[1] = max_height + y_spacing_copy;	
-		base_height = event_current->pos[1];
+		base_height = max_height;
 		border_mode = false;
 	}
 
